@@ -17,7 +17,7 @@
 - **Metric đánh giá trong bài báo:** Mức độ phơi nhiễm bề mặt tấn công, khả năng chống sao chép và phát lại thông tin xác thực, khả năng phát hiện can thiệp (tamper detection) và tính sẵn sàng vận hành.
 
 ## 3. Năm (05) hạn chế / điểm mở được chọn lọc để tái lập và mở rộng trong `DT010`
-1. **Chuyển từ mô hình định tính sang nguyên mẫu định lượng (`RFC 6238`):** Chuyển hóa mô hình kiểm soát truy cập sang khung xác thực mã động theo thời gian **TOTP (`RFC 6238`)** chạy thực tế trên `Python Flask` và `SQL Server 2022`, kiểm chuẩn 9/9 vector Phụ lục B.
+1. **Chuyển từ mô hình định tính sang nguyên mẫu định lượng (`RFC 6238`):** Chuyển hóa mô hình kiểm soát truy cập sang khung xác thực mã động theo thời gian **TOTP (`RFC 6238`)** chạy thực tế trên `Python Flask` và `SQLite`, kiểm chuẩn 9/9 vector Phụ lục B.
 2. **Giải quyết xung đột `Clock Skew` và `Replay Attack`:** Bổ sung cửa sổ thích nghi **Adaptive Clock-Skew (`+-1` bước kèm bù độ trôi `+-2` bước)** đi kèm bảng khóa nguyên tử **`used_totp_tokens` (One-Time Replay Cache)**.
 3. **Gia cố luồng khôi phục dự phòng (`Backup Codes`):** Áp dụng băm **PBKDF2-HMAC-SHA256** (20.000 vòng kèm muối 128-bit riêng biệt) và thu hồi tức thời ngay lần sử dụng đầu tiên.
 4. **Cân bằng chống vét cạn và khả dụng (`Progressive Rate Limiting`):** Thay khóa cứng bằng cơ chế khóa lũy tiến (`15s`, `60s`, `300s`) kết hợp giới hạn theo địa chỉ IP (`ip_rate_limits`) để vừa chặn `Brute-force` và `IP Spray`, vừa tránh khóa oan người dùng gõ nhầm.

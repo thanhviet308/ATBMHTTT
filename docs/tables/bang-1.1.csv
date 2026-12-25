@@ -1,5 +1,5 @@
 ﻿Thành phần bài báo gốc (tyag008),Rủi ro / Hạn chế nhận diện,Cài đặt và mở rộng trong DT010
-Mô hình chức năng bộ kiểm soát truy cập,"Chỉ dừng ở phân rã định tính, chưa có nguyên mẫu phần mềm chạy thực tế","Xây dựng nguyên mẫu Python Flask + SQL Server tuân thủ IETF RFC 6238, qua 9/9 vector kiểm chuẩn"
+Mô hình chức năng bộ kiểm soát truy cập,"Chỉ dừng ở phân rã định tính, chưa có nguyên mẫu phần mềm chạy thực tế","Xây dựng nguyên mẫu Python Flask + SQLite tuân thủ IETF RFC 6238, qua 9/9 vector kiểm chuẩn"
 Giao diện trao đổi mã xác thực và truyền thông,Nguy cơ nghe lén và phát lại (replay) mã truy cập đang còn hiệu lực,"Bổ sung bảng used_totp_tokens khóa nguyên tử cặp (user_id, time_counter) chặn 100% phát lại"
 Sai khác thời gian và dung sai phần cứng,Kiểm tra cứng nhắc gây từ chối người dùng thật khi đồng hồ thiết bị trôi lệch,Cửa sổ thích nghi Adaptive Clock-Skew (+-1 bước kèm biến estimated_drift_steps giới hạn +-2)
 Kênh bảo trì và khôi phục dự phòng,"Nhánh dự phòng thường yếu hơn luồng chính, dễ bị tái sử dụng hoặc vét cạn","Mã dự phòng 8 ký tự băm PBKDF2-HMAC-SHA256 (20.000 vòng + muối 128-bit), thu hồi tức thời 1 lần dùng"

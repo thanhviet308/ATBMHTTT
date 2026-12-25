@@ -1,6 +1,6 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" width="842" height="562" viewBox="0 0 842 562" role="img" aria-labelledby="title desc">
   <title id="title">Kiến trúc xác thực TOTP và khôi phục tài khoản DT010</title>
-  <desc id="desc">Ứng dụng Flask kiểm tra giới hạn theo tài khoản và IP, xác thực TOTP hoặc mã dự phòng, sau đó lưu nhật ký vào SQL Server.</desc>
+  <desc id="desc">Ứng dụng Flask kiểm tra giới hạn theo tài khoản và IP, xác thực TOTP hoặc mã dự phòng, sau đó lưu nhật ký vào SQLite.</desc>
   <defs>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#526782"/></marker>
     <style>
@@ -34,7 +34,7 @@
   <text x="636" y="345">PBKDF2-HMAC-SHA256 · 20.000 vòng</text>
   <text x="636" y="371">Thu hồi mã ngay sau lần dùng đầu</text>
   <rect x="84" y="441" width="674" height="117" rx="12" fill="#edf9f5" stroke="#29836c" stroke-width="1.5"/>
-  <text x="421" y="475" class="heading">SQL Server · Trạng thái tài khoản và nhật ký</text>
+  <text x="421" y="475" class="heading">SQLite · Trạng thái tài khoản và nhật ký</text>
   <text x="421" y="504">Ghi kết quả và cập nhật trạng thái trong cùng giao dịch</text>
   <text x="421" y="531">Che dữ liệu bí mật và nối chuỗi băm SHA-256 để phát hiện sửa đổi</text>
 </svg>

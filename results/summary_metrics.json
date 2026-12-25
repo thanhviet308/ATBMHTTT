@@ -1,5 +1,8 @@
 {
   "environment": {
+    "database": "SQLite 3.50.4 (:memory:)",
+    "latency_scope": "DS1 verify_user_totp, mean of per-seed percentiles, excluding HTTP",
+    "max_workers": 8,
     "python_version": "3.14.10",
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
@@ -30,7 +33,7 @@
         "threshold_locked_on_calibration": true
       }
     },
-    "total_runtime_sec": 201.95
+    "total_runtime_sec": 242.84
   },
   "calibration_split_seed100": {
     "M0_Naive_TOTP": {
@@ -564,8 +567,8 @@
         0.1571,
         0.1587
       ],
-      "latency_p50_ms": 0.055420000080630416,
-      "latency_p95_ms": 0.09189749991492133,
+      "latency_p50_ms": 0.062114999968798656,
+      "latency_p95_ms": 0.13196099999049682,
       "db_size_kb": 547.2,
       "vs_m4_stats": {
         "m4_minus_model_acc": 0.49066666666666664,
@@ -967,8 +970,8 @@
         0.1712,
         0.1674
       ],
-      "latency_p50_ms": 0.05363000000215834,
-      "latency_p95_ms": 0.08748849970288572,
+      "latency_p50_ms": 0.05875999997897452,
+      "latency_p95_ms": 0.10458849998030924,
       "db_size_kb": 548.4,
       "vs_m4_stats": {
         "m4_minus_model_acc": 0.4023333333333333,
@@ -1377,8 +1380,8 @@
         0.1428,
         0.1322
       ],
-      "latency_p50_ms": 0.07583000005979557,
-      "latency_p95_ms": 0.11043000003155608,
+      "latency_p50_ms": 0.08306500005801354,
+      "latency_p95_ms": 0.1270095000381843,
       "db_size_kb": 931.2,
       "vs_m4_stats": {
         "m4_minus_model_acc": 0.195,
@@ -1794,8 +1797,8 @@
         0.0604,
         0.0499
       ],
-      "latency_p50_ms": 0.08611999983259011,
-      "latency_p95_ms": 0.12840000015785327,
+      "latency_p50_ms": 0.09766000005129172,
+      "latency_p95_ms": 0.17137699996510478,
       "db_size_kb": 947.6,
       "vs_m4_stats": {
         "m4_minus_model_acc": 0.09816666666666667,
@@ -2254,8 +2257,8 @@
         0.0213,
         0.01
       ],
-      "latency_p50_ms": 0.10266999970554025,
-      "latency_p95_ms": 0.16330899990862224,
+      "latency_p50_ms": 0.11024000000361411,
+      "latency_p95_ms": 0.1833655000496036,
       "db_size_kb": 947.6,
       "vs_m4_stats": {
         "m4_minus_model_acc": 0.0,

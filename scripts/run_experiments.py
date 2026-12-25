@@ -24,6 +24,7 @@ import math
 import os
 import platform
 import random
+import sqlite3
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -38,7 +39,7 @@ if ROOT not in sys.path:
 from src.auth_service import AuthService, POLICIES
 from src.totp_core import generate_totp, verify_rfc6238_test_vectors
 
-RESULTS_DIR = os.path.join(ROOT, "results", "sqlserver")
+RESULTS_DIR = os.path.join(ROOT, "results")
 DATA_DIR = os.path.join(ROOT, "data")
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
@@ -256,7 +257,7 @@ def compute_dca(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
 
 
 def eval_ds1(policy_key: str, ds1_events: List[dict]) -> dict:
-    svc = AuthService(temporary=True, policy=POLICIES[policy_key])
+    svc = AuthService(policy=POLICIES[policy_key])
     enrolled_map: Dict[str, dict] = {}
     base_ts = 1_730_000_005.0
 
@@ -307,6 +308,7 @@ def eval_ds1(policy_key: str, ds1_events: List[dict]) -> dict:
         "ds1_success_rate": total_success / total,
         "ds1_false_lockout_rate": false_lockouts / total,
         "ds1_category_rates": cat_rates,
+        "latency_ms": latencies_ms,
         "latency_p50_ms": float(np.percentile(latencies_ms, 50)),
         "latency_p95_ms": float(np.percentile(latencies_ms, 95)),
     }
@@ -314,7 +316,7 @@ def eval_ds1(policy_key: str, ds1_events: List[dict]) -> dict:
 
 def eval_ds2(policy_key: str, ds2_events: List[dict], rng_seed: int) -> dict:
     rng = random.Random(rng_seed)
-    svc = AuthService(temporary=True, policy=POLICIES[policy_key])
+    svc = AuthService(policy=POLICIES[policy_key])
     enrolled_map: Dict[str, dict] = {}
     base_ts = 1_735_000_004.0
 
@@ -377,15 +379,15 @@ def eval_ds2(policy_key: str, ds2_events: List[dict], rng_seed: int) -> dict:
 
     # Verify zero secret/OTP redaction leakage across audit_logs
     sample_secrets = [v["secret_b32"] for v in list(enrolled_map.values())[:20]]
-    all_details = [r.detail_masked for r in svc.execute("SELECT detail_masked FROM dbo.audit_logs").fetchall()]
+    all_details = [r["detail_masked"] for r in svc.conn.execute("SELECT detail_masked FROM audit_logs").fetchall()]
     leaked_secrets = sum(1 for sec in sample_secrets if any(sec in d for d in all_details))
 
     # Audit Log Tamper Detection test: attacker alters a blocked/failed attack log entry to 'SUCCESS'
-    target_row = svc.execute("SELECT TOP (1) id FROM dbo.audit_logs WHERE outcome != 'SUCCESS' ORDER BY id ASC").fetchone()
+    target_row = svc.conn.execute("SELECT id FROM audit_logs WHERE outcome != 'SUCCESS' ORDER BY id ASC LIMIT 1").fetchone()
     if target_row is not None:
-        svc.execute("UPDATE dbo.audit_logs SET outcome = 'SUCCESS' WHERE id = ?", (target_row.id,))
+        svc.conn.execute("UPDATE audit_logs SET outcome = 'SUCCESS' WHERE id = ?", (target_row["id"],))
     else:
-        svc.execute("UPDATE dbo.audit_logs SET outcome = 'TAMPERED' WHERE id = 1")
+        svc.conn.execute("UPDATE audit_logs SET outcome = 'TAMPERED' WHERE id = 1")
     svc.conn.commit()
     chain_valid, _ = svc.verify_audit_chain()
     tamper_detected = (not chain_valid) if POLICIES[policy_key].hash_chain_audit else False
@@ -404,7 +406,7 @@ def run_ds3_sessions(policy_key: str, ds3_events: List[dict]) -> dict:
     Execute DS3 mixed workload and collect strictly observable server-side telemetry features
     plus hard security-gate binary decisions (zero label leakage).
     """
-    svc = AuthService(temporary=True, policy=POLICIES[policy_key])
+    svc = AuthService(policy=POLICIES[policy_key])
     enrolled_map: Dict[str, dict] = {}
     used_backup_idx: Dict[str, int] = {}
     base_ts = 1_740_000_003.0
@@ -559,17 +561,9 @@ def run_ds3_sessions(policy_key: str, ds3_events: List[dict]) -> dict:
                 n_fail / max(1, n_req),
             ])
 
-    # SQL Server counts allocated in-row pages in units of 8 KiB.
-    db_size_kb = svc.execute("""
-        SELECT 8 * SUM(a.used_pages)
-        FROM tempdb.sys.partitions p
-        JOIN tempdb.sys.allocation_units a ON a.container_id = p.hobt_id
-        WHERE p.object_id IN (
-            OBJECT_ID('tempdb..#users'), OBJECT_ID('tempdb..#backup_codes'),
-            OBJECT_ID('tempdb..#audit_logs'), OBJECT_ID('tempdb..#ip_rate_limits'),
-            OBJECT_ID('tempdb..#used_totp_tokens')
-        )
-    """).fetchval()
+    page_count = svc.conn.execute("PRAGMA page_count").fetchone()[0]
+    page_size = svc.conn.execute("PRAGMA page_size").fetchone()[0]
+    db_size_kb = page_count * page_size / 1024.0
     svc.close()
 
     total = tp + tn + fp + fn
@@ -760,6 +754,24 @@ def main() -> None:
                 "db_size_kb": round(res["db_size_kb"], 1),
             })
 
+    # Preserve paired decisions and timings for independent checks without account data.
+    for filename, field, sessions in [
+        ("ds3_correct.csv", "correct_vec", 600),
+        ("ds1_latency_ms.csv", "latency_ms", 450),
+    ]:
+        with open(os.path.join(RESULTS_DIR, filename), "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["seed", "session", *MODEL_ORDER])
+            for seed in SEEDS:
+                runs = seed_results_map[seed]
+                columns = [
+                    (runs[m]["r1"] if field == "latency_ms" else runs[m])[field]
+                    for m in MODEL_ORDER
+                ]
+                assert all(len(col) == sessions for col in columns)
+                for idx, row in enumerate(zip(*columns), 1):
+                    writer.writerow([seed, idx, *row])
+
     # Save raw CSV (50 rows = 5 models x 10 seeds)
     csv_path = os.path.join(RESULTS_DIR, "raw_experiment_runs.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
@@ -888,7 +900,9 @@ def main() -> None:
     elapsed = round(time.perf_counter() - t_start, 2)
     summary = {
         "environment": {
-            "database": "Microsoft SQL Server (session-local temporary tables)",
+            "database": f"SQLite {sqlite3.sqlite_version} (:memory:)",
+            "latency_scope": "DS1 verify_user_totp, mean of per-seed percentiles, excluding HTTP",
+            "max_workers": max_w,
             "python_version": platform.python_version(),
             "platform": platform.platform(),
             "processor": platform.processor(),

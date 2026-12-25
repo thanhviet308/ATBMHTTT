@@ -1,20 +1,18 @@
-"""Exercise the guided demo on SQL Server session-local tables."""
+"""Exercise the guided demo with a private, file-backed SQLite database."""
 from types import SimpleNamespace
 
 import pytest
 
 
 @pytest.fixture
-def demo(monkeypatch):
+def demo(monkeypatch, tmp_path):
     import app
 
     clock = SimpleNamespace(now=1_800_000_000.5)
     monkeypatch.setattr(app, "time", SimpleNamespace(time=lambda: clock.now))
-    service = app.AuthService(temporary=True)
-    monkeypatch.setattr(app, "get_service", lambda: service)
+    monkeypatch.setitem(app.app.config, "DATABASE", tmp_path / "demo.sqlite3")
     with app.app.test_client() as client:
         yield client, clock
-    service.close()
 
 
 def test_web_otp_and_verification(demo):

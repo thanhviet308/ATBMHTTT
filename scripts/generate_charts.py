@@ -1,6 +1,6 @@
 """
 Generate 12 publication-grade Vietnamese academic figures (300 DPI) from real 10-seed
-experiment outputs in results/sqlserver/summary_metrics.json and data/eval_benchmark_seed*.json.
+experiment outputs in results/summary_metrics.json and data/eval_benchmark_seed*.json.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULTS_DIR = os.path.join(ROOT, "results", "sqlserver")
+RESULTS_DIR = os.path.join(ROOT, "results")
 FIG_DIR = os.path.join(RESULTS_DIR, "figures")
 DATA_DIR = os.path.join(ROOT, "data")
 os.makedirs(FIG_DIR, exist_ok=True)
@@ -394,7 +394,7 @@ def make_fig09_attacks_and_latency(summary: dict) -> None:
     ax2.set_xticklabels([f"M{i}" for i in range(5)], fontsize=9.5)
     ax2.set_ylim(0, max(p95) * 1.28)
     ax2.set_ylabel("Thời gian xử lý mỗi phiên xác thực (ms)", fontweight="bold")
-    ax2.set_title("(b) Chi phí thời gian xử lý (Latency Overhead)", fontweight="bold", fontsize=9.8)
+    ax2.set_title("(b) Độ trễ xác thực DS1 · SQLite trong RAM", fontweight="bold", fontsize=9.8)
     ax2.legend(fontsize=8.3)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
     for bars in (b50, b95):

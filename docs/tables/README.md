@@ -11,11 +11,11 @@ Các tệp CSV dùng UTF-8 và giữ nguyên tiêu đề cột, đơn vị đo, 
 | [Bảng 2.1](bang-2.1.csv) | Ma trận ánh xạ từ 06 khoảng trống nghiên cứu sang mục tiêu và tiêu chí nghiệm thu định lượng |
 | [Bảng 3.1](bang-3.1.csv) | Thống kê phân phối khám phá (EDA) của 3 tập chuẩn kiểm thử trên 10 hạt giống độc lập |
 | [Bảng 3.2](bang-3.2.csv) | Ma trận phân tích mối đe dọa STRIDE và ánh xạ cơ chế phòng vệ trong mô hình M4 |
-| [Bảng 3.3](bang-3.3.csv) | Lược đồ năm bảng cơ sở dữ liệu SQL Server trong sql/schema.sql |
+| [Bảng 3.3](bang-3.3.csv) | Lược đồ năm bảng cơ sở dữ liệu SQLite trong sql/schema.sql |
 | [Bảng 3.4](bang-3.4.csv) | Danh mục các tuyến đường REST API triển khai trong ứng dụng Flask (app.py) |
 | [Bảng 3.5](bang-3.5.csv) | Ma trận bật/tắt tính năng của 5 cấu hình thực nghiệm (M0 đến M4) |
 | [Bảng 4.1](bang-4.1.csv) | Kết quả đối chiếu 9/9 vector kiểm chuẩn IETF RFC 6238 Phụ lục B (8 chữ số) |
-| [Bảng 4.2](bang-4.2.csv) | Tổng hợp kết quả 8/8 ca kiểm thử tự động (pytest 9.2.0, SQL Server) |
+| [Bảng 4.2](bang-4.2.csv) | Tổng hợp kết quả 8/8 ca kiểm thử tự động (pytest 9.2.0, SQLite) |
 | [Bảng 4.3](bang-4.3.csv) | So sánh hiệu năng 5 cấu hình trên tập Calibration (Seed 100) và 3 tập Held-out Benchmark (Trung bình +- Độ lệch chuẩn 10 Seed, N = 14.500 phiên/mô hình) |
 | [Bảng 4.4](bang-4.4.csv) | Phân rã chi tiết tỷ lệ thành công theo 4 vùng lệch giờ (DS1) và tỷ lệ chặn theo tấn công + phát hiện sửa Audit Log (DS2, 10 Seed) |
 | [Bảng 4.5](bang-4.5.csv) | Kết quả kiểm định Bootstrap ghép cặp 95% CI và kiểm định McNemar đối chiếu M4 với từng cấu hình trên DS3 (N = 6.000 phiên) |

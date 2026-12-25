@@ -11,9 +11,9 @@
 | Bài báo nền | Jones, Williams và Anthi (2026), [*The anatomy of an access control reader: a cybersecurity perspective*](https://doi.org/10.1093/cybsec/tyag008) |
 | Dữ liệu | [1 tập hiệu chỉnh và 10 tập đánh giá mô phỏng](data/manifest.json), 9 mẫu kiểm chuẩn từ Phụ lục B của RFC 6238 |
 
-**Làm thế nào để người dùng vẫn đăng nhập được khi đồng hồ điện thoại lệch giờ hoặc khi mất thiết bị, đồng thời ngăn người khác dùng lại mã đã xác thực?** DT010 xây dựng ứng dụng TOTP Lab bằng Python, Flask và SQL Server 2022 để kiểm tra hai tình huống này. Trên 10 tập đánh giá, cấu hình đề xuất M4 xác thực thành công **96,09%** phiên hợp lệ ở DS1 và chặn **4.000/4.000** phiên tấn công mô phỏng ở DS2.
+**Làm thế nào để người dùng vẫn đăng nhập được khi đồng hồ điện thoại lệch giờ hoặc khi mất thiết bị, đồng thời ngăn người khác dùng lại mã đã xác thực?** DT010 xây dựng ứng dụng TOTP Lab bằng Python, Flask và SQLite để kiểm tra hai tình huống này. Trên 10 tập đánh giá, cấu hình đề xuất M4 xác thực thành công **96,09%** phiên hợp lệ ở DS1 và chặn **4.000/4.000** phiên tấn công mô phỏng ở DS2.
 
-[Tra cứu 19 hình](#danh-muc-hinh) · [18 bảng và danh mục viết tắt](docs/tables/README.md) · [Kết quả SQL Server](results/README.md) · [Phiếu tái lập bài báo](docs/Phieu_Tai_Lap_tyag008.md) · [Cài đặt và chạy](#cai-dat)
+[Tra cứu 19 hình](#danh-muc-hinh) · [18 bảng và danh mục viết tắt](docs/tables/README.md) · [Kết quả SQLite](results/README.md) · [Phiếu tái lập bài báo](docs/Phieu_Tai_Lap_tyag008.md) · [Cài đặt và chạy](#cai-dat)
 
 ## 1. Đóng góp chính và kết quả thực nghiệm
 
@@ -21,7 +21,7 @@
 
 Khảo sát của Reese và cộng sự so sánh năm phương thức xác thực hai nhân tố về mức độ dễ sử dụng và thời gian thao tác. DT010 tập trung vào hai phương thức trong khảo sát này, gồm mã TOTP cho đăng nhập thông thường và mã dự phòng khi người dùng mất thiết bị.
 
-![Hình 1.1. Điểm khả dụng và thời gian thao tác của năm phương thức xác thực hai nhân tố](results/sqlserver/figures/fig01_survey_reese2019.png)
+![Hình 1.1. Điểm khả dụng và thời gian thao tác của năm phương thức xác thực hai nhân tố](results/figures/fig01_survey_reese2019.png)
 
 *Hình 1.1. So sánh năm phương thức xác thực hai nhân tố. Nguồn dữ liệu từ Bảng 2 và Bảng 3 của [Reese và cộng sự, USENIX SOUPS 2019](docs/references/Reese_et_al_USENIX_SOUPS_2019.pdf), với 72 người tham gia.*
 
@@ -30,9 +30,9 @@ Khảo sát của Reese và cộng sự so sánh năm phương thức xác thự
 - **Khôi phục.** Hệ thống vô hiệu hóa mã dự phòng ngay sau lần sử dụng thành công đầu tiên.
 - **Giới hạn thử sai và kiểm toán.** M4 khóa tài khoản theo các mức 15, 60 và 300 giây, theo dõi số lần sai theo IP và nối các bản ghi nhật ký bằng SHA-256 để phát hiện chỉnh sửa.
 
-![Hình 3.3. Kiến trúc TOTP Lab với Flask và SQL Server](docs/diagrams/3.3-kien-truc.png)
+![Hình 3.3. Kiến trúc TOTP Lab với Flask và SQLite](docs/diagrams/3.3-kien-truc.png)
 
-*Hình 3.3. Luồng xác thực và khôi phục tài khoản của M4. Xem [lược đồ năm bảng SQL Server](sql/schema.sql) và [sáu tuyến HTTP](docs/tables/bang-3.4.csv).*
+*Hình 3.3. Luồng xác thực và khôi phục tài khoản của M4. Xem [lược đồ năm bảng SQLite](sql/schema.sql) và [sáu tuyến HTTP](docs/tables/bang-3.4.csv).*
 
 ### Đóng góp 2 — So sánh năm cấu hình trên ba tập kiểm thử
 
@@ -44,7 +44,7 @@ Nghiên cứu dùng seed 100 để hiệu chỉnh, sau đó đánh giá trên 10
 | DS2 | 400 | 4.000 | Năm nhóm tấn công mô phỏng, mỗi nhóm 800 phiên |
 | DS3 | 600 | 6.000 | 3.600 phiên hợp lệ và 2.400 phiên tấn công |
 
-[Phân phối dữ liệu](docs/tables/bang-3.1.csv) · [Ma trận tính năng M0–M4](docs/tables/bang-3.5.csv) · [50 lượt đo gốc](results/sqlserver/raw_experiment_runs.csv)
+[Phân phối dữ liệu](docs/tables/bang-3.1.csv) · [Ma trận tính năng M0–M4](docs/tables/bang-3.5.csv) · [50 lượt đo gốc](results/raw_experiment_runs.csv)
 
 | Cấu hình | Cơ chế chính | DS1 thành công | DS2 chặn | DS3 Accuracy | DS3 F1 |
 |---|---|---:|---:|---:|---:|
@@ -54,7 +54,7 @@ Nghiên cứu dùng seed 100 để hiệu chỉnh, sau đó đánh giá trên 10
 | M3 | Thêm cơ chế chặn phát lại mã TOTP | 82,98% | 92,00% | 79,10% | 75,16% |
 | **M4** | **Bù trôi đồng hồ, khóa lũy tiến và giới hạn theo IP** | **96,09%** | **100,00%** | **88,92%** | **87,84%** |
 
-![Hình 4.1. So sánh năm cấu hình M0 đến M4 trên DS1, DS2 và DS3](results/sqlserver/figures/fig05_baseline_ablation_3ds.png)
+![Hình 4.1. So sánh năm cấu hình M0 đến M4 trên DS1, DS2 và DS3](results/figures/fig05_baseline_ablation_3ds.png)
 
 *Hình 4.1. Kết quả trung bình qua 10 seed. [Bảng 4.3](docs/tables/bang-4.3.csv) có thêm độ lệch chuẩn và kết quả trên tập hiệu chỉnh.*
 
@@ -64,7 +64,7 @@ Khi bổ sung cơ chế chặn phát lại từ M2 sang M3, tỷ lệ chặn tr�
 
 Trên DS3, M4 chặn đủ 2.400 phiên tấn công mô phỏng nhưng cũng từ chối 665 trong 3.600 phiên hợp lệ. Số lượt từ chối nhầm này giải thích vì sao độ chính xác trên DS3 chỉ đạt 88,92% dù M4 chặn toàn bộ phiên tấn công trong thử nghiệm.
 
-[Ma trận nhầm lẫn](results/sqlserver/figures/fig07_confusion_matrix.png) · [Kết quả theo độ lệch giờ và nhóm tấn công](docs/tables/bang-4.4.csv) · [Đóng góp của từng bước](docs/tables/bang-4.8.csv)
+[Ma trận nhầm lẫn](results/figures/fig07_confusion_matrix.png) · [Kết quả theo độ lệch giờ và nhóm tấn công](docs/tables/bang-4.4.csv) · [Đóng góp của từng bước](docs/tables/bang-4.8.csv)
 
 ### Đóng góp 4 — Kiểm định thống kê và đánh giá điểm rủi ro
 
@@ -74,13 +74,13 @@ Trên DS3, M4 chặn đủ 2.400 phiên tấn công mô phỏng nhưng cũng t�
 
 [Kiểm định ghép cặp](docs/tables/bang-4.5.csv) · [Hiệu chỉnh xác suất và lợi ích ròng](docs/tables/bang-4.6.csv) · [Kết quả từng seed](docs/tables/bang-4.7.csv)
 
-### Đóng góp 5 — Kiểm thử chức năng và đo độ trễ trên SQL Server
+### Đóng góp 5 — Kiểm thử chức năng và đo độ trễ trên SQLite
 
 Bộ kiểm thử đã vượt qua [9/9 mẫu RFC 6238](docs/tables/bang-4.1.csv) và [8/8 ca pytest](docs/tables/bang-4.2.csv). M4 phát hiện thao tác sửa nhật ký trong cả 10 lượt kiểm tra trên DS2.
 
-Với M4, trung bình các phân vị độ trễ trên DS1 là **16,997 ms ở p50** và **27,799 ms ở p95**. Kết quả p95 chưa đạt mục tiêu dưới 1 ms của câu hỏi nghiên cứu RQ3. Phép đo bao gồm truy vấn ODBC trong mạng Docker, dùng bảng tạm theo kết nối và chưa tính thời gian HTTP.
+Trên DS1, M4 có **p50 0,110 ms** và **p95 0,183 ms**, tính trung bình các phân vị của 10 seed. Kết quả đạt mục tiêu p95 dưới 1 ms của RQ3 **trong thử nghiệm SQLite trên RAM**. Phép đo bao gồm giao dịch xác thực, kiểm tra phát lại và ghi nhật ký. Ứng dụng web dùng tệp SQLite trên đĩa. Độ trễ HTTP và ghi tệp nằm ngoài phép đo này.
 
-[Hình 4.5 về độ trễ](results/sqlserver/figures/fig09_attack_types_latency.png) · [Số liệu tổng hợp và môi trường chạy](results/sqlserver/summary_metrics.json)
+[Hình 4.5 về độ trễ](results/figures/fig09_attack_types_latency.png) · [Số liệu tổng hợp và môi trường chạy](results/summary_metrics.json)
 
 ## 2. Cấu trúc thư mục
 
@@ -88,23 +88,20 @@ Với M4, trung bình các phân vị độ trễ trên DS1 là **16,997 ms ở 
 ATBMHTTT/
 ├── app.py                           # Ứng dụng Flask và REST API
 ├── README.md                        # Tổng quan nghiên cứu và hướng dẫn chạy
-├── compose.yaml                     # SQL Server 2022 Developer
 ├── pyproject.toml                   # Thông tin dự án và cấu hình pytest
 ├── requirements.txt                 # Thư viện cho web, kiểm thử và thực nghiệm
 ├── requirements-web.txt             # Thư viện để chạy riêng ứng dụng web
 ├── src/
 │   ├── totp_core.py                 # HOTP, TOTP và mẫu kiểm chuẩn RFC 6238
 │   ├── auth_service.py              # Chính sách M0–M4 và xử lý xác thực
-│   └── database.py                  # Kết nối ODBC và bảng tạm
-├── sql/schema.sql                   # Lược đồ năm bảng SQL Server
+│   └── database.py                  # Kết nối SQLite và khởi tạo lược đồ
+├── sql/schema.sql                   # Lược đồ năm bảng SQLite
 ├── templates/                       # Giao diện HTML
 ├── static/                          # CSS, JavaScript và biểu tượng
 ├── tests/                           # Kiểm thử dịch vụ và API Flask
 ├── scripts/
-│   ├── setup_sqlserver.py           # Khởi tạo SQL Server và tài khoản ứng dụng
 │   ├── prepare_datasets.py          # Tạo dữ liệu mô phỏng
 │   ├── run_experiments.py           # Đánh giá M0–M4 và kiểm định thống kê
-│   ├── run_in_docker.py             # Chạy thực nghiệm trong mạng Docker
 │   └── generate_charts.py           # Vẽ 12 biểu đồ
 ├── data/                            # 11 tập dữ liệu và manifest SHA-256
 ├── docs/
@@ -116,11 +113,12 @@ ATBMHTTT/
 │   └── Phieu_Tai_Lap_tyag008.md     # Phiếu tái lập bài báo nền
 └── results/
     ├── README.md                    # Cách đọc kết quả và phạm vi phép đo
-    ├── figures/                     # Hình lưu từ lần chạy SQLite ban đầu
-    └── sqlserver/                   # Kết quả dùng trong báo cáo hiện tại
-        ├── raw_experiment_runs.csv  # 5 cấu hình × 10 seed
-        ├── summary_metrics.json     # Chỉ số tổng hợp, khoảng tin cậy và kiểm định
-        └── figures/                 # Hình 1.1, 3.1–3.2 và 4.1–4.9
+    ├── raw_experiment_runs.csv      # 5 cấu hình × 10 seed
+    ├── summary_metrics.json         # Kết quả SQLite và kiểm định thống kê
+    ├── ds1_latency_ms.csv           # Độ trễ từng phiên theo cấu hình
+    ├── ds3_correct.csv              # Kết quả đúng hoặc sai trên cùng phiên
+    ├── figures/                     # Hình 1.1, 3.1–3.2 và 4.1–4.9
+    └── sqlserver/                   # Số liệu lưu từ phiên bản SQL Server trước đây
 ```
 
 <a name="danh-muc-hinh"></a>
@@ -131,25 +129,25 @@ Chọn số hình để mở ảnh gốc trên GitHub. [Danh mục tài liệu m
 
 | Hình | Nội dung |
 |---|---|
-| [Hình 1.1](results/sqlserver/figures/fig01_survey_reese2019.png) | So sánh năm phương thức xác thực hai nhân tố |
-| [Hình 3.1](results/sqlserver/figures/fig02_eda_clockskew_scale.png) | Độ lệch đồng hồ và quy mô ba tập kiểm thử |
-| [Hình 3.2](results/sqlserver/figures/fig03_eda_scenarios_typos.png) | Lỗi nhập mã và nhóm kịch bản |
-| [Hình 3.3](docs/diagrams/3.3-kien-truc.png) | Kiến trúc M4 dùng SQL Server |
+| [Hình 1.1](results/figures/fig01_survey_reese2019.png) | So sánh năm phương thức xác thực hai nhân tố |
+| [Hình 3.1](results/figures/fig02_eda_clockskew_scale.png) | Độ lệch đồng hồ và quy mô ba tập kiểm thử |
+| [Hình 3.2](results/figures/fig03_eda_scenarios_typos.png) | Lỗi nhập mã và nhóm kịch bản |
+| [Hình 3.3](docs/diagrams/3.3-kien-truc.png) | Kiến trúc M4 dùng SQLite |
 | [Hình 3.4](docs/screenshots/3.4-tao-tai-khoan.png) | Tạo tài khoản thử |
 | [Hình 3.5](docs/screenshots/3.5-xac-thuc.png) | Nhập mã TOTP |
 | [Hình 3.6](docs/screenshots/3.6-thanh-cong.png) | Xác thực thành công |
 | [Hình 3.7](docs/screenshots/3.7-khoi-phuc.png) | Khôi phục bằng mã dự phòng |
 | [Hình 3.8](docs/screenshots/3.8-chong-phat-lai.png) | Từ chối mã TOTP đã dùng |
 | [Hình 3.9](docs/screenshots/3.9-nhat-ky.png) | Nhật ký và trạng thái kiểm tra chuỗi băm |
-| [Hình 4.1](results/sqlserver/figures/fig05_baseline_ablation_3ds.png) | Hiệu năng M0–M4 trên DS1, DS2 và DS3 |
-| [Hình 4.2](results/sqlserver/figures/fig06_roc_pr_curves.png) | Đường ROC và Precision–Recall |
-| [Hình 4.3](results/sqlserver/figures/fig07_confusion_matrix.png) | Ma trận nhầm lẫn M1 và M4 |
-| [Hình 4.4](results/sqlserver/figures/fig08_clock_skew_curve.png) | Tỷ lệ xác thực thành công theo độ lệch giờ |
-| [Hình 4.5](results/sqlserver/figures/fig09_attack_types_latency.png) | Tỷ lệ chặn và độ trễ p50, p95 |
-| [Hình 4.6](results/sqlserver/figures/fig10_bootstrap_ci.png) | Khoảng tin cậy Bootstrap 95% |
-| [Hình 4.7](results/sqlserver/figures/fig11_calibration_reliability.png) | Hiệu chỉnh xác suất |
-| [Hình 4.8](results/sqlserver/figures/fig12_decision_curve_dca.png) | Phân tích đường cong quyết định |
-| [Hình 4.9](results/sqlserver/figures/fig13_seed10_boxplot_ablation.png) | Độ ổn định qua 10 seed và đóng góp của từng thành phần |
+| [Hình 4.1](results/figures/fig05_baseline_ablation_3ds.png) | Hiệu năng M0–M4 trên DS1, DS2 và DS3 |
+| [Hình 4.2](results/figures/fig06_roc_pr_curves.png) | Đường ROC và Precision–Recall |
+| [Hình 4.3](results/figures/fig07_confusion_matrix.png) | Ma trận nhầm lẫn M1 và M4 |
+| [Hình 4.4](results/figures/fig08_clock_skew_curve.png) | Tỷ lệ xác thực thành công theo độ lệch giờ |
+| [Hình 4.5](results/figures/fig09_attack_types_latency.png) | Tỷ lệ chặn và độ trễ p50, p95 |
+| [Hình 4.6](results/figures/fig10_bootstrap_ci.png) | Khoảng tin cậy Bootstrap 95% |
+| [Hình 4.7](results/figures/fig11_calibration_reliability.png) | Hiệu chỉnh xác suất |
+| [Hình 4.8](results/figures/fig12_decision_curve_dca.png) | Phân tích đường cong quyết định |
+| [Hình 4.9](results/figures/fig13_seed10_boxplot_ablation.png) | Độ ổn định qua 10 seed và đóng góp của từng thành phần |
 
 <a name="cai-dat"></a>
 
@@ -157,18 +155,17 @@ Chọn số hình để mở ảnh gốc trên GitHub. [Danh mục tài liệu m
 
 ### 3.1. Cài đặt trên Windows bằng PowerShell
 
-Cài Python 3.14 (64 bit), Git, Docker Desktop với Linux containers và Microsoft ODBC Driver 18 for SQL Server (64 bit). Mở Docker Desktop trước khi chạy. Các lệnh dưới đây dùng SQL Server Developer cho môi trường thực hành cục bộ.
+Cài Python 3.14 và Git. Python đã có sẵn thư viện `sqlite3`. Bạn có thể chạy web ngay sau khi cài các thư viện Python.
 
 ```powershell
 git clone https://github.com/thanhviet308/ATBMHTTT.git
 Set-Location ATBMHTTT
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts\setup_sqlserver.py
 .\.venv\Scripts\python.exe app.py
 ```
 
-Nếu đã tải ZIP, giải nén rồi mở PowerShell trong thư mục chứa `app.py` và bắt đầu từ lệnh tạo môi trường. Để chỉ chạy web, có thể cài `requirements-web.txt`. Lần đầu, Docker tải ảnh SQL Server 2022 nếu chưa có. Tập lệnh sẽ tạo cơ sở dữ liệu `DT010`, năm bảng và tài khoản `dt010_app`. Có thể chạy lại lệnh khởi tạo sau khi khởi động lại Docker.
+Nếu tải ZIP, giải nén rồi mở PowerShell tại thư mục chứa `app.py` và bắt đầu từ lệnh tạo môi trường. Chỉ chạy web thì có thể dùng `requirements-web.txt` thay cho `requirements.txt`.
 
 ### 3.2. Kiểm tra trên trình duyệt
 
@@ -177,38 +174,28 @@ Nếu đã tải ZIP, giải nén rồi mở PowerShell trong thư mục chứa 
 3. Chọn **Mã dự phòng**, dùng một mã đã lưu và kiểm tra số mã còn lại. Mã vừa dùng sẽ bị từ chối nếu nhập lại.
 4. Xem **Nhật ký hoạt động** để đối chiếu kết quả với trạng thái chuỗi băm.
 
-**Chỉ chạy cục bộ với dữ liệu thử.** Trang thực hành hiển thị TOTP qua `/api/debug_otp`. API đăng ký trả về khóa và mã dự phòng để người học quan sát. Không công khai máy chủ web, tệp `.local/sql.env`, bản sao cơ sở dữ liệu hay ảnh có chứa các giá trị này.
+**Chỉ chạy cục bộ với dữ liệu thử.** Trang thực hành hiển thị TOTP qua `/api/debug_otp`. API đăng ký trả về khóa và mã dự phòng để người học quan sát. Không công khai máy chủ web, khóa TOTP, bản sao cơ sở dữ liệu hay ảnh có chứa các giá trị này.
 
-### 3.3. Quản lý SQL Server
+### 3.3. Lưu dữ liệu web bằng SQLite
 
-- SQL Server lắng nghe tại `127.0.0.1,14330`. Dữ liệu được giữ trong volume Docker. Nhấn Ctrl+C để dừng Flask. Dùng `docker compose --env-file .local/sql.env stop` để dừng SQL Server và giữ dữ liệu.
-- `scripts/setup_sqlserver.py` tự sinh mật khẩu trên từng máy. Giữ `.local/sql.env` cùng máy với volume. Ứng dụng chỉ dùng tài khoản riêng, không có quyền sửa hay xóa nhật ký.
-- Nếu dùng SQL Server có sẵn, hãy tạo một CSDL riêng, chạy [sql/schema.sql](sql/schema.sql) trong CSDL đó và cấp quyền cho tài khoản ứng dụng theo [tập lệnh khởi tạo](scripts/setup_sqlserver.py). Đặt biến môi trường `DT010_SQL_CONNECTION` thành chuỗi kết nối ODBC của tài khoản này. Khi đó bỏ qua bước Docker và lệnh `setup_sqlserver.py`.
-- Khi kết nối thất bại, kiểm tra Docker Desktop, cổng 14330 và kết quả lệnh `Get-OdbcDriver -Name "ODBC Driver 18 for SQL Server"`. Chạy lại bước khởi tạo trước khi bật Flask.
+Lần đầu truy cập API, ứng dụng tự tạo năm bảng theo [sql/schema.sql](sql/schema.sql) trong `data/demo_auth.sqlite3`. Tài khoản và nhật ký vẫn còn sau khi tắt Flask bằng Ctrl+C. Muốn dùng một tệp khác, đặt biến môi trường `DT010_DB_PATH` trước khi chạy ứng dụng.
+
+```powershell
+$env:DT010_DB_PATH = "data/demo_khac.sqlite3"
+.\.venv\Scripts\python.exe app.py
+```
+
+Mỗi yêu cầu web mở một kết nối riêng. Giao dịch ghi sử dụng `BEGIN IMMEDIATE` để hai yêu cầu đồng thời không thể cùng sử dụng một mã. Git bỏ qua các tệp SQLite và tệp nhật ký giao dịch.
 
 ### 3.4. Kiểm thử và tái lập thực nghiệm
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-```
-
-Bộ kiểm thử có 8 ca, gồm 9 mẫu chuẩn RFC 6238, đăng ký, chống phát lại, lệch giờ, mã dự phòng, khóa lũy tiến, phát hiện sửa nhật ký và luồng web. Kiểm thử và thực nghiệm chạy trên các bảng tạm SQL Server theo từng kết nối. Các bảng này tự hủy khi kết nối đóng.
-
-Kho đã có 11 tệp dữ liệu mô phỏng và [manifest SHA-256](data/manifest.json). Chỉ chạy `scripts\prepare_datasets.py` khi muốn tạo lại dữ liệu. Để dùng ngay tập có sẵn, chạy lần lượt hai lệnh sau.
-
-```powershell
 .\.venv\Scripts\python.exe scripts\run_experiments.py
 .\.venv\Scripts\python.exe scripts\generate_charts.py
 ```
 
-Bước đầu kiểm tra 11 tệp, hiệu chỉnh trên seed 100 rồi đánh giá 5 cấu hình trên 10 seed độc lập. Mỗi cấu hình có 14.500 phiên, tổng cộng 72.500 phiên. Bước tiếp theo vẽ 12 biểu đồ. Kết quả mới được ghi vào `results/sqlserver/`. Thời gian chạy và độ trễ phụ thuộc phần cứng, tải máy và kết nối tới SQL Server.
-
-### 3.5. Tái lập môi trường đo trong báo cáo
-
-Để chạy trong mạng Docker của DT010 trên máy x86-64, dùng các lệnh dưới đây thay cho hai lệnh trên. Tùy chọn `--check` kiểm tra kết nối và 11 tệp dữ liệu trong vài giây. Bỏ tùy chọn này để chạy đầy đủ. Bước này cần mạng để tải NumPy và pyodbc cho Python 3.10 trên Linux.
-
-```powershell
-.\.venv\Scripts\python.exe scripts\run_in_docker.py --check
-.\.venv\Scripts\python.exe scripts\run_in_docker.py
-.\.venv\Scripts\python.exe scripts\generate_charts.py
-```
+- Kiểm thử web sử dụng một tệp SQLite tạm. Kiểm thử dịch vụ và thực nghiệm dùng SQLite `:memory:` riêng theo từng lượt chạy. Dữ liệu web cá nhân được giữ nguyên.
+- Kho đã chứa 11 tập dữ liệu mô phỏng và [manifest SHA-256](data/manifest.json). Chỉ chạy `scripts/prepare_datasets.py` khi muốn tạo lại dữ liệu.
+- Tập lệnh thực nghiệm kiểm tra dữ liệu, hiệu chỉnh trên seed 100 rồi đánh giá trên 10 seed độc lập. Kết quả ghi vào [results/](results/README.md). Tập lệnh vẽ biểu đồ có thể chạy riêng từ các kết quả đã lưu.
+- [Độ trễ từng phiên DS1](results/ds1_latency_ms.csv) và [kết quả từng phiên DS3](results/ds3_correct.csv) cho phép kiểm tra lại các phân vị và số cặp bất đồng trong Bảng 4.5.

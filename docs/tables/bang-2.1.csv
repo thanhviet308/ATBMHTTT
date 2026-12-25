@@ -1,5 +1,5 @@
 ﻿Khoảng trống (Mục 1.5),Mục tiêu giải quyết,Cơ chế triển khai trong M4,Tiêu chí nghiệm thu định lượng
-KT1: Thiếu nguyên mẫu định lượng từ tyag008,Mục tiêu 1,Python Flask + SQL Server + RFC 6238,9/9 vector RFC 6238; 8/8 pytest PASS
+KT1: Thiếu nguyên mẫu định lượng từ tyag008,Mục tiêu 1,Python Flask + SQLite + RFC 6238,9/9 vector RFC 6238; 8/8 pytest PASS
 KT2: Xung đột Clock Skew và Replay,Mục tiêu 1 & 3,Adaptive Skew +-1 + used_totp_tokens,DS1 >= 95%; chặn 100% OTP Replay
 KT3: Mắt xích yếu ở Backup Codes,Mục tiêu 1 & 3,PBKDF2 20k vòng + thu hồi 1 lần dùng,Chặn 100% dùng lại & dò vét mã dự phòng
 KT4: Khóa cứng & bỏ lọt IP Spray,Mục tiêu 1 & 3,Progressive 15s/60s/300s + ip_rate_limits,False Lockout < 3%; chặn 100% IP Spray

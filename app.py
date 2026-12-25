@@ -6,20 +6,23 @@ Run locally:
 """
 from __future__ import annotations
 
+import os
+import sqlite3
 import time
 
-import pyodbc
 from flask import Flask, g, jsonify, render_template, request
 
 from src.auth_service import AuthService
+from src.database import DEFAULT_DB
 from src.totp_core import generate_totp, totp_counter
 
 app = Flask(__name__)
+app.config["DATABASE"] = os.environ.get("DT010_DB_PATH") or DEFAULT_DB
 
 
 def get_service():
     if "service" not in g:
-        g.service = AuthService()
+        g.service = AuthService(db_path=app.config["DATABASE"])
     return g.service
 
 
@@ -37,7 +40,7 @@ def validate_username():
         if not isinstance(data, dict):
             return jsonify(error="Expected JSON object"), 400
         username = data.get("username", "")
-        if not isinstance(username, str) or len(username.encode("utf-16-le", "surrogatepass")) > 256:
+        if not isinstance(username, str) or len(username) > 128 or any(0xD800 <= ord(ch) <= 0xDFFF for ch in username):
             return jsonify(error="Invalid username"), 400
 
 
@@ -57,8 +60,8 @@ def api_enroll():
         response = jsonify(res)
         response.cache_control.no_store = True
         return response, 201
-    except pyodbc.IntegrityError as exc:
-        if not any(code in str(exc) for code in ("2627", "2601")):
+    except sqlite3.IntegrityError as exc:
+        if "UNIQUE constraint failed: users.username" not in str(exc):
             raise
         return jsonify({"error": "USERNAME_TAKEN"}), 409
 
@@ -67,14 +70,14 @@ def api_enroll():
 def api_debug_otp():
     """Lab helper endpoint (local demo only) to display current RFC 6238 OTP for enrolled user."""
     username = (request.args.get("username") or "").strip()
-    row = get_service().execute("SELECT user_id, secret_b32 FROM dbo.users WHERE username = ?", (username,)).fetchone()
+    row = get_service().conn.execute("SELECT user_id, secret_b32 FROM users WHERE username = ?", (username,)).fetchone()
     if not row:
         return jsonify({"error": "User not enrolled"}), 404
     now = time.time()
-    otp = generate_totp(row.secret_b32, timestamp=now)
-    used = get_service().execute(
-        "SELECT 1 FROM dbo.used_totp_tokens WHERE user_id = ? AND time_counter = ?",
-        (row.user_id, totp_counter(now)),
+    otp = generate_totp(row["secret_b32"], timestamp=now)
+    used = get_service().conn.execute(
+        "SELECT 1 FROM used_totp_tokens WHERE user_id = ? AND time_counter = ?",
+        (row["user_id"], totp_counter(now)),
     ).fetchone()
     response = jsonify({
         "username": username,

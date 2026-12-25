@@ -1,5 +1,5 @@
 """
-SQL Server-backed Authentication Prototype & Experimental Framework (DT010).
+SQLite-backed Authentication Prototype & Experimental Framework (DT010).
 Implements:
   1. TOTP Enrollment (RFC 6238 secret + otpauth URI + PBKDF2-hashed Backup Codes)
   2. TOTP Verification (Configurable clock-skew window, adaptive drift tracking, one-time replay cache)
@@ -13,14 +13,14 @@ import hashlib
 import hmac
 import re
 import secrets
+import sqlite3
 import time
 from dataclasses import dataclass
 from functools import wraps
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import pyodbc
-
-from src.database import connect, create_temp_tables
+from src.database import connect
 from src.totp_core import build_otpauth_uri, generate_base32_secret, verify_totp
 
 GENESIS_HASH = "0" * 64
@@ -125,34 +125,19 @@ def redact_sensitive(detail: str) -> str:
 
 
 def transaction(action):
-    """Commit or roll back one operation, serializing the shared lab audit chain."""
+    """Take the SQLite writer lock before reading replay state or the audit tip."""
     @wraps(action)
     def wrapped(self, *args, **kwargs):
         with self.conn:
-            if not self.temporary:
-                self.conn.execute("""
-                    DECLARE @status int;
-                    EXEC @status = sys.sp_getapplock @Resource='DT010.auth',
-                         @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=10000;
-                    IF @status < 0 THROW 51000, 'DT010 lock timeout', 1;
-                """)
+            self.conn.execute("BEGIN IMMEDIATE")
             return action(self, *args, **kwargs)
     return wrapped
 
 
 class AuthService:
-    def __init__(self, *, policy: AuthPolicy = POLICIES["M4_Proposed_Full"], temporary: bool = False):
+    def __init__(self, db_path: str | Path = ":memory:", policy: AuthPolicy = POLICIES["M4_Proposed_Full"]):
         self.policy = policy
-        self.temporary = temporary
-        self.conn = connect()
-        if temporary:
-            create_temp_tables(self.conn)
-
-    def execute(self, sql: str, params=()):
-        """Route only static table identifiers. All request values use ODBC parameters."""
-        if self.temporary:
-            sql = sql.replace("dbo.", "#")
-        return self.conn.execute(sql, *params)
+        self.conn = connect(db_path)
 
     def close(self) -> None:
         self.conn.close()
@@ -185,17 +170,17 @@ class AuthService:
     ) -> None:
         safe_detail = redact_sensitive(detail)
         if self.policy.hash_chain_audit:
-            row = self.execute("SELECT TOP (1) entry_hash FROM dbo.audit_logs ORDER BY id DESC").fetchone()
-            prev_hash = row.entry_hash if row else GENESIS_HASH
+            row = self.conn.execute("SELECT entry_hash FROM audit_logs ORDER BY id DESC LIMIT 1").fetchone()
+            prev_hash = row['entry_hash'] if row else GENESIS_HASH
             payload = f"{prev_hash}|{ts:.6f}|{event_type}|{username}|{ip_addr}|{outcome}|{safe_detail}"
             entry_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         else:
             prev_hash = ""
             entry_hash = ""
 
-        self.execute(
+        self.conn.execute(
             """
-            INSERT INTO dbo.audit_logs ([timestamp], event_type, username, ip_addr, outcome, detail_masked, prev_hash, entry_hash)
+            INSERT INTO audit_logs ([timestamp], event_type, username, ip_addr, outcome, detail_masked, prev_hash, entry_hash)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (ts, event_type, username, ip_addr, outcome, safe_detail, prev_hash, entry_hash),
@@ -203,19 +188,19 @@ class AuthService:
 
     def verify_audit_chain(self) -> Tuple[bool, Optional[int]]:
         """Verify cryptographic integrity of the entire audit log table."""
-        rows = self.execute("SELECT * FROM dbo.audit_logs ORDER BY id ASC").fetchall()
+        rows = self.conn.execute("SELECT * FROM audit_logs ORDER BY id ASC").fetchall()
         expected_prev = GENESIS_HASH
         for r in rows:
-            if r.prev_hash != expected_prev:
-                return False, r.id
+            if r['prev_hash'] != expected_prev:
+                return False, r['id']
             payload = (
-                f"{r.prev_hash}|{r.timestamp:.6f}|{r.event_type}|"
-                f"{r.username}|{r.ip_addr}|{r.outcome}|{r.detail_masked}"
+                f"{r['prev_hash']}|{r['timestamp']:.6f}|{r['event_type']}|"
+                f"{r['username']}|{r['ip_addr']}|{r['outcome']}|{r['detail_masked']}"
             )
             recomputed = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-            if not hmac.compare_digest(recomputed, r.entry_hash):
-                return False, r.id
-            expected_prev = r.entry_hash
+            if not hmac.compare_digest(recomputed, r['entry_hash']):
+                return False, r['id']
+            expected_prev = r['entry_hash']
         return True, None
 
     @transaction
@@ -232,10 +217,10 @@ class AuthService:
         secret_b32 = secret_override or generate_base32_secret(20)
         uri = build_otpauth_uri(secret_b32, account_name=username)
 
-        user_id = self.execute(
-            "INSERT INTO dbo.users (username, secret_b32, created_at) OUTPUT INSERTED.user_id VALUES (?, ?, ?)",
+        user_id = self.conn.execute(
+            "INSERT INTO users (username, secret_b32, created_at) VALUES (?, ?, ?)",
             (username, secret_b32, ts),
-        ).fetchval()
+        ).lastrowid
 
         plain_codes: List[str] = []
         for _ in range(num_backup_codes):
@@ -243,9 +228,9 @@ class AuthService:
             norm = code_plain.replace("-", "")
             salt_hex = secrets.token_hex(16)
             code_hash = self._hash_backup_code(norm, salt_hex)
-            self.execute(
+            self.conn.execute(
                 """
-                INSERT INTO dbo.backup_codes (user_id, code_prefix, salt_hex, code_hash_hex)
+                INSERT INTO backup_codes (user_id, code_prefix, salt_hex, code_hash_hex)
                 VALUES (?, ?, ?, ?)
                 """,
                 (user_id, norm[:2], salt_hex, code_hash),
@@ -268,27 +253,27 @@ class AuthService:
             "backup_codes": plain_codes,
         }
 
-    def _is_locked(self, user_row: pyodbc.Row, ip_addr: str, ts: float) -> Tuple[bool, str, float]:
+    def _is_locked(self, user_row: sqlite3.Row, ip_addr: str, ts: float) -> Tuple[bool, str, float]:
         if self.policy.lockout_mode == "none":
             return False, "", 0.0
 
-        if user_row.locked_until > ts:
-            rem = user_row.locked_until - ts
+        if user_row['locked_until'] > ts:
+            rem = user_row['locked_until'] - ts
             return True, "ACCOUNT_LOCKED", rem
 
         if self.policy.lockout_mode == "progressive":
-            ip_row = self.execute(
-                "SELECT failed_attempts, locked_until FROM dbo.ip_rate_limits WHERE ip_addr = ?",
+            ip_row = self.conn.execute(
+                "SELECT failed_attempts, locked_until FROM ip_rate_limits WHERE ip_addr = ?",
                 (ip_addr,),
             ).fetchone()
-            if ip_row and ip_row.locked_until > ts:
-                return True, "IP_RATE_LIMITED", ip_row.locked_until - ts
+            if ip_row and ip_row['locked_until'] > ts:
+                return True, "IP_RATE_LIMITED", ip_row['locked_until'] - ts
 
         return False, "", 0.0
 
-    def _record_failure(self, user_row: pyodbc.Row, ip_addr: str, ts: float) -> Tuple[bool, float]:
+    def _record_failure(self, user_row: sqlite3.Row, ip_addr: str, ts: float) -> Tuple[bool, float]:
         """Update failure counters and apply policy lockout schedule."""
-        new_fails = user_row.failed_attempts + 1
+        new_fails = user_row['failed_attempts'] + 1
         lock_duration = 0.0
 
         if self.policy.lockout_mode == "fixed":
@@ -308,37 +293,37 @@ class AuthService:
                 lock_duration = 15.0
 
             # Track IP-level bursts against credential stuffing / distributed sprays
-            ip_row = self.execute(
-                "SELECT failed_attempts, locked_until FROM dbo.ip_rate_limits WHERE ip_addr = ?",
+            ip_row = self.conn.execute(
+                "SELECT failed_attempts, locked_until FROM ip_rate_limits WHERE ip_addr = ?",
                 (ip_addr,),
             ).fetchone()
-            ip_fails = (ip_row.failed_attempts + 1) if ip_row else 1
-            ip_lock_until = ip_row.locked_until if ip_row else 0.0
+            ip_fails = (ip_row['failed_attempts'] + 1) if ip_row else 1
+            ip_lock_until = ip_row['locked_until'] if ip_row else 0.0
             if ip_fails >= 15:
                 ip_lock_until = max(ip_lock_until, ts + 300.0)
             elif ip_fails >= 10:
                 ip_lock_until = max(ip_lock_until, ts + 60.0)
             if ip_row:
-                self.execute(
-                    "UPDATE dbo.ip_rate_limits SET failed_attempts = ?, locked_until = ? WHERE ip_addr = ?",
+                self.conn.execute(
+                    "UPDATE ip_rate_limits SET failed_attempts = ?, locked_until = ? WHERE ip_addr = ?",
                     (ip_fails, ip_lock_until, ip_addr),
                 )
             else:
-                self.execute(
-                    "INSERT INTO dbo.ip_rate_limits (ip_addr, failed_attempts, locked_until) VALUES (?, ?, ?)",
+                self.conn.execute(
+                    "INSERT INTO ip_rate_limits (ip_addr, failed_attempts, locked_until) VALUES (?, ?, ?)",
                     (ip_addr, ip_fails, ip_lock_until),
                 )
 
-        locked_until = (ts + lock_duration) if lock_duration > 0 else user_row.locked_until
-        self.execute(
-            "UPDATE dbo.users SET failed_attempts = ?, locked_until = ? WHERE user_id = ?",
-            (new_fails, locked_until, user_row.user_id),
+        locked_until = (ts + lock_duration) if lock_duration > 0 else user_row['locked_until']
+        self.conn.execute(
+            "UPDATE users SET failed_attempts = ?, locked_until = ? WHERE user_id = ?",
+            (new_fails, locked_until, user_row['user_id']),
         )
         return lock_duration > 0, lock_duration
 
     def _reset_failures(self, user_id: int, ip_addr: str) -> None:
-        self.execute("UPDATE dbo.users SET failed_attempts = 0, locked_until = 0.0 WHERE user_id = ?", (user_id,))
-        self.execute("DELETE FROM dbo.ip_rate_limits WHERE ip_addr = ?", (ip_addr,))
+        self.conn.execute("UPDATE users SET failed_attempts = 0, locked_until = 0.0 WHERE user_id = ?", (user_id,))
+        self.conn.execute("DELETE FROM ip_rate_limits WHERE ip_addr = ?", (ip_addr,))
 
     @transaction
     def verify_user_totp(
@@ -350,7 +335,7 @@ class AuthService:
     ) -> Dict[str, object]:
         """Verify TOTP login attempt with rate limiting, clock-skew handling, and replay cache."""
         ts = timestamp if timestamp is not None else time.time()
-        user_row = self.execute("SELECT * FROM dbo.users WHERE username = ?", (username,)).fetchone()
+        user_row = self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
         if not user_row:
             self._append_audit_log(ts, "VERIFY_TOTP", username, ip_addr, "REJECT_UNKNOWN_USER", "otp=[REDACTED_OTP]")
             return {"authenticated": False, "reason": "UNKNOWN_USER", "locked": False}
@@ -362,9 +347,9 @@ class AuthService:
             )
             return {"authenticated": False, "reason": lock_reason, "locked": True, "retry_after": rem}
 
-        drift = user_row.estimated_drift_steps if self.policy.adaptive_drift else 0
+        drift = user_row['estimated_drift_steps'] if self.policy.adaptive_drift else 0
         ok, matched_counter, obs_delta = verify_totp(
-            user_row.secret_b32,
+            user_row['secret_b32'],
             otp_code,
             timestamp=ts,
             window=self.policy.skew_window,
@@ -385,9 +370,9 @@ class AuthService:
 
         # Replay check within TOTP window
         if self.policy.replay_protection:
-            used = self.execute(
-                "SELECT 1 FROM dbo.used_totp_tokens WHERE user_id = ? AND time_counter = ?",
-                (user_row.user_id, matched_counter),
+            used = self.conn.execute(
+                "SELECT 1 FROM used_totp_tokens WHERE user_id = ? AND time_counter = ?",
+                (user_row['user_id'], matched_counter),
             ).fetchone()
             if used:
                 just_locked, dur = self._record_failure(user_row, ip_addr, ts)
@@ -401,20 +386,20 @@ class AuthService:
                 )
                 return {"authenticated": False, "reason": "REPLAY_DETECTED", "locked": just_locked}
 
-            self.execute(
-                "INSERT INTO dbo.used_totp_tokens (user_id, time_counter, used_at) VALUES (?, ?, ?)",
-                (user_row.user_id, matched_counter, ts),
+            self.conn.execute(
+                "INSERT INTO used_totp_tokens (user_id, time_counter, used_at) VALUES (?, ?, ?)",
+                (user_row['user_id'], matched_counter, ts),
             )
 
         # Update adaptive clock-skew drift estimate (clamped to ±max_drift_steps)
         if self.policy.adaptive_drift and obs_delta is not None:
             clamped = max(-self.policy.max_drift_steps, min(self.policy.max_drift_steps, obs_delta))
-            self.execute(
-                "UPDATE dbo.users SET estimated_drift_steps = ? WHERE user_id = ?",
-                (clamped, user_row.user_id),
+            self.conn.execute(
+                "UPDATE users SET estimated_drift_steps = ? WHERE user_id = ?",
+                (clamped, user_row['user_id']),
             )
 
-        self._reset_failures(user_row.user_id, ip_addr)
+        self._reset_failures(user_row['user_id'], ip_addr)
         self._append_audit_log(
             ts,
             "VERIFY_TOTP",
@@ -441,7 +426,7 @@ class AuthService:
     ) -> Dict[str, object]:
         """Authenticate using a one-time backup recovery code."""
         ts = timestamp if timestamp is not None else time.time()
-        user_row = self.execute("SELECT * FROM dbo.users WHERE username = ?", (username,)).fetchone()
+        user_row = self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
         if not user_row:
             self._append_audit_log(ts, "RECOVERY", username, ip_addr, "REJECT_UNKNOWN_USER", "backup_code=[REDACTED_BACKUP]")
             return {"authenticated": False, "reason": "UNKNOWN_USER", "locked": False}
@@ -461,15 +446,15 @@ class AuthService:
             return {"authenticated": False, "reason": "INVALID_BACKUP_CODE", "locked": just_locked}
 
         # Filter by 2-char prefix to avoid unnecessary PBKDF2 hashing on all 8 codes, while verifying full hash in constant time
-        rows = self.execute(
-            "SELECT * FROM dbo.backup_codes WHERE user_id = ? AND code_prefix = ?",
-            (user_row.user_id, norm[:2]),
+        rows = self.conn.execute(
+            "SELECT * FROM backup_codes WHERE user_id = ? AND code_prefix = ?",
+            (user_row['user_id'], norm[:2]),
         ).fetchall()
 
-        matched_row: Optional[pyodbc.Row] = None
+        matched_row: Optional[sqlite3.Row] = None
         for r in rows:
-            candidate_hash = self._hash_backup_code(norm, r.salt_hex)
-            if hmac.compare_digest(candidate_hash, r.code_hash_hex):
+            candidate_hash = self._hash_backup_code(norm, r['salt_hex'])
+            if hmac.compare_digest(candidate_hash, r['code_hash_hex']):
                 matched_row = r
                 break
 
@@ -480,21 +465,21 @@ class AuthService:
             )
             return {"authenticated": False, "reason": "INVALID_BACKUP_CODE", "locked": just_locked, "lock_duration": dur}
 
-        if matched_row.used_at is not None and self.policy.recovery_one_time:
+        if matched_row['used_at'] is not None and self.policy.recovery_one_time:
             just_locked, dur = self._record_failure(user_row, ip_addr, ts) if self.policy.recovery_rate_limit else (False, 0.0)
             self._append_audit_log(
-                ts, "RECOVERY", username, ip_addr, "BLOCKED_REUSED_BACKUP", f"Reused backup_code_id={matched_row.id}"
+                ts, "RECOVERY", username, ip_addr, "BLOCKED_REUSED_BACKUP", f"Reused backup_code_id={matched_row['id']}"
             )
             return {"authenticated": False, "reason": "BACKUP_CODE_ALREADY_USED", "locked": just_locked}
 
         if self.policy.recovery_one_time:
-            self.execute("UPDATE dbo.backup_codes SET used_at = ? WHERE id = ?", (ts, matched_row.id))
+            self.conn.execute("UPDATE backup_codes SET used_at = ? WHERE id = ?", (ts, matched_row['id']))
 
-        self._reset_failures(user_row.user_id, ip_addr)
-        remaining_codes = self.execute(
-            "SELECT COUNT(*) AS cnt FROM dbo.backup_codes WHERE user_id = ? AND used_at IS NULL",
-            (user_row.user_id,),
-        ).fetchval()
+        self._reset_failures(user_row['user_id'], ip_addr)
+        remaining_codes = self.conn.execute(
+            "SELECT COUNT(*) AS cnt FROM backup_codes WHERE user_id = ? AND used_at IS NULL",
+            (user_row['user_id'],),
+        ).fetchone()[0]
 
         self._append_audit_log(
             ts,
@@ -502,7 +487,7 @@ class AuthService:
             username,
             ip_addr,
             "SUCCESS",
-            f"Recovered via code_id={matched_row.id} remaining={remaining_codes}",
+            f"Recovered via code_id={matched_row['id']} remaining={remaining_codes}",
         )
         return {
             "authenticated": True,
@@ -512,6 +497,5 @@ class AuthService:
         }
 
     def get_recent_audit_logs(self, limit: int = 50) -> List[Dict[str, object]]:
-        cursor = self.execute("SELECT TOP (?) * FROM dbo.audit_logs ORDER BY id DESC", (limit,))
-        columns = [column[0] for column in cursor.description]
-        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+        rows = self.conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
+        return [dict(row) for row in rows]

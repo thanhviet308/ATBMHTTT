@@ -15,7 +15,7 @@ def test_rfc6238_official_vectors():
 
 
 def test_enrollment_and_totp_verify_success():
-    svc = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    svc = AuthService(policy=POLICIES["M4_Proposed_Full"])
     enrolled = svc.enroll_user("alice", timestamp=1_700_000_000.0)
     assert len(enrolled["backup_codes"]) == 8
     otp = generate_totp(enrolled["secret_b32"], timestamp=1_700_000_005.0)
@@ -25,7 +25,7 @@ def test_enrollment_and_totp_verify_success():
 
 
 def test_replay_attack_blocked_in_proposed_variant():
-    svc = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    svc = AuthService(policy=POLICIES["M4_Proposed_Full"])
     enrolled = svc.enroll_user("bob", timestamp=1_700_000_000.0)
     otp = generate_totp(enrolled["secret_b32"], timestamp=1_700_000_002.0)
 
@@ -45,13 +45,13 @@ def test_clock_skew_tolerance_vs_baseline():
     client_ts = 1_700_000_042.0  # Counter = 56666668
     server_ts = 1_700_000_012.0  # Counter = 56666667 - 1 = 56666666
 
-    base = AuthService(temporary=True, policy=POLICIES["M1_Baseline_FixedLock"])
+    base = AuthService(policy=POLICIES["M1_Baseline_FixedLock"])
     e1 = base.enroll_user("u1", timestamp=ts_en)
     otp1 = generate_totp(e1["secret_b32"], timestamp=client_ts)
     assert base.verify_user_totp("u1", otp1, timestamp=server_ts)["authenticated"] is False
     base.close()
 
-    prop = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    prop = AuthService(policy=POLICIES["M4_Proposed_Full"])
     e2 = prop.enroll_user("u1", timestamp=ts_en)
     otp2 = generate_totp(e2["secret_b32"], timestamp=client_ts)
     assert prop.verify_user_totp("u1", otp2, timestamp=server_ts)["authenticated"] is True
@@ -59,7 +59,7 @@ def test_clock_skew_tolerance_vs_baseline():
 
 
 def test_backup_code_one_time_use_and_revocation():
-    svc = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    svc = AuthService(policy=POLICIES["M4_Proposed_Full"])
     enrolled = svc.enroll_user("charlie", timestamp=1_700_000_000.0)
     bcode = enrolled["backup_codes"][0]
 
@@ -75,7 +75,7 @@ def test_backup_code_one_time_use_and_revocation():
 
 
 def test_progressive_lockout_blocks_brute_force():
-    svc = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    svc = AuthService(policy=POLICIES["M4_Proposed_Full"])
     svc.enroll_user("david", timestamp=1_700_000_000.0)
 
     t = 1_700_000_010.0
@@ -92,7 +92,7 @@ def test_progressive_lockout_blocks_brute_force():
 
 
 def test_audit_log_redaction_and_tamper_detection():
-    svc = AuthService(temporary=True, policy=POLICIES["M4_Proposed_Full"])
+    svc = AuthService(policy=POLICIES["M4_Proposed_Full"])
     enrolled = svc.enroll_user("eve", timestamp=1_700_000_000.0)
     svc.verify_user_totp("eve", "999999", timestamp=1_700_000_005.0)
 
@@ -106,7 +106,7 @@ def test_audit_log_redaction_and_tamper_detection():
     assert valid_before is True
 
     # Simulate attacker tampering with SQLite audit_logs table directly
-    svc.execute("UPDATE dbo.audit_logs SET outcome = 'SUCCESS' WHERE event_type = 'VERIFY_TOTP'")
+    svc.conn.execute("UPDATE audit_logs SET outcome = 'SUCCESS' WHERE event_type = 'VERIFY_TOTP'")
     svc.conn.commit()
 
     valid_after, bad_id = svc.verify_audit_chain()
