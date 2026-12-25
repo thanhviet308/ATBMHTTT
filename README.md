@@ -1,8 +1,8 @@
-﻿# DT010 · Xác thực TOTP và khôi phục tài khoản
+# DT010 · Xác thực TOTP và khôi phục tài khoản
 
 TOTP Lab là ứng dụng Flask dùng **Microsoft SQL Server 2022** để thực hành đăng ký, xác thực bằng mã 6 chữ số và khôi phục bằng mã dự phòng dùng một lần. Dự án so sánh năm cấu hình M0–M4 trên dữ liệu mô phỏng, bao gồm lệch giờ thiết bị, phát lại mã và khóa tài khoản khi nhập sai.
 
-[Hình và sơ đồ](docs/README.md) · [19 bảng của báo cáo](docs/tables/README.md) · [Lược đồ SQL Server](sql/schema.sql) · [Phiếu tái lập](docs/Phieu_Tai_Lap_tyag008.md)
+[Kết quả SQL Server](results/README.md) · [Hình và sơ đồ](docs/README.md) · [19 bảng của báo cáo](docs/tables/README.md) · [Lược đồ SQL Server](sql/schema.sql) · [Phiếu tái lập](docs/Phieu_Tai_Lap_tyag008.md)
 
 ![Luồng xác thực và khôi phục tài khoản](docs/diagrams/3.3-kien-truc.png)
 
@@ -53,6 +53,16 @@ Kho đã có 11 tệp dữ liệu mô phỏng và [manifest SHA-256](data/manife
 ```
 
 Bước đầu kiểm tra 11 tệp, hiệu chỉnh trên seed 100 rồi đánh giá 5 cấu hình trên 10 seed độc lập. Mỗi cấu hình có 14.500 phiên, tổng cộng 72.500 phiên. Bước tiếp theo vẽ 12 biểu đồ. Kết quả mới được ghi vào `results/sqlserver/`. Thời gian chạy và độ trễ phụ thuộc phần cứng, tải máy và kết nối tới SQL Server.
+
+### Tái lập môi trường đo trong báo cáo
+
+Để chạy trong mạng Docker của DT010 trên máy x86-64, dùng các lệnh dưới đây thay cho hai lệnh trên. Tùy chọn `--check` kiểm tra kết nối và 11 tệp dữ liệu trong vài giây. Bỏ tùy chọn này để chạy đầy đủ. Bước này cần mạng để tải NumPy và pyodbc cho Python 3.10 trên Linux.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_in_docker.py --check
+.\.venv\Scripts\python.exe scripts\run_in_docker.py
+.\.venv\Scripts\python.exe scripts\generate_charts.py
+```
 
 ## Tổ chức mã nguồn
 
