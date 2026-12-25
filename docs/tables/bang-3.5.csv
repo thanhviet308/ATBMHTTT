@@ -1,0 +1,6 @@
+﻿Cấu hình,Vai trò,Skew Window,Adaptive Drift,Replay Cache,Chế độ khóa (Lockout),IP Limit,Hash-Chain Audit
+M0_Naive_TOTP,Baseline 0,0 (30s),Tắt,Tắt,Không khóa,Tắt,Tắt
+M1_Baseline_FixedLock,Baseline 1 (Chuẩn),0 (30s),Tắt,Tắt,Khóa cứng 3 sai (300s),Tắt,Tắt
+M2_SkewWin1_NoReplay,Ablation 1,+-1 (90s),Tắt,Tắt,Khóa cứng 3 sai (300s),Tắt,Bật
+M3_Replay_FixedLock,Ablation 2,+-1 (90s),Tắt,Bật,Khóa cứng 3 sai (300s),Tắt,Bật
+M4_Proposed_Full,Đề xuất (Full),+-1 (90s),Bật (+-2),Bật,Lũy tiến 15s/60s/300s,Bật,Bật

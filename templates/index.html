@@ -1,0 +1,186 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>
+{%- endmacro %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOTP Lab · DT010</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='lab.css') }}">
+  <script defer src="{{ url_for('static', filename='lab.js') }}"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="logo">{{ icon('shield') }}</span>TOTP Lab <span class="project">DT010</span></div>
+    <div class="tools">
+      <span class="local">Mô phỏng cục bộ</span>
+      <button class="outline" id="guide-open">{{ icon('book') }} Hướng dẫn</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Thực hành xác thực TOTP</h1>
+      <p>Tạo tài khoản thử, lấy mã và xác thực ngay trên trang web này.</p>
+    </div>
+    <button id="restart" class="link" hidden>{{ icon('refresh') }} Đổi tài khoản</button>
+  </div>
+
+  <section class="lab card" aria-label="Các bước thực hành">
+    <ol class="steps">
+      {% for label in ['Tài khoản', 'Xác thực', 'Kết quả'] %}
+      <li {% if loop.first %}aria-current="step"{% endif %}>
+        <span class="number"><span>{{ loop.index }}</span>{{ icon('check') }}</span>{{ label }}
+      </li>
+      {% endfor %}
+    </ol>
+    <div id="setup" class="stage">
+      <form id="account-form" novalidate>
+        <h2 tabindex="-1" id="account-title">Tạo tài khoản thử</h2>
+        <p id="account-hint">Chọn một tên bất kỳ. Hệ thống sẽ tạo khóa TOTP và 8 mã dự phòng cho tài khoản này.</p>
+        <label for="username">Tên tài khoản</label>
+        <div class="field">
+          {{ icon('user') }}
+          <input id="username" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="account-error">
+          <button class="square" type="button" id="shuffle" aria-label="Gợi ý tên khác" title="Gợi ý tên khác">{{ icon('shuffle') }}</button>
+        </div>
+        <p class="error" role="alert" id="account-error"></p>
+        <button class="primary"><span id="submit-account">Tạo tài khoản</span>{{ icon('arrow') }}</button>
+        <div class="switch"><span id="switch-label">Đã có tài khoản?</span>
+          <button class="link" id="switch-mode" type="button">Dùng tài khoản cũ</button>
+        </div>
+      </form>
+      <aside class="panel illustration">
+        <img src="{{ url_for('static', filename='authenticator.svg') }}" width="400" height="204" alt="">
+        <h3>Mã TOTP là gì?</h3>
+        <p>Mã TOTP gồm 6 chữ số và thay đổi mỗi 30 giây. Ở bước tiếp theo, trang web sẽ hiển thị mã để bạn thử xác thực.</p>
+      </aside>
+    </div>
+
+    <div id="practice" class="stage" hidden>
+      <form id="verify-form" novalidate>
+        <h2 tabindex="-1">Xác thực tài khoản</h2>
+        <div class="identity">{{ icon('user') }}<strong data-username></strong></div>
+        <div class="methods" role="group" aria-label="Cách xác thực">
+          <button type="button" id="totp-method" aria-pressed="true">{{ icon('clock') }} Mã TOTP</button>
+          <button type="button" id="backup-method" aria-pressed="false">{{ icon('key') }} Mã dự phòng</button>
+        </div>
+        <div id="totp-fields">
+          <label for="otp">Mã TOTP gồm 6 chữ số</label>
+          <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập 6 chữ số hoặc bấm “Điền mã”" aria-describedby="verify-error">
+          <details id="advanced">
+            <summary>{{ icon('clock') }} Mô phỏng lệch giờ {{ icon('chevron') }}</summary>
+            <label for="skew">Độ lệch giờ máy chủ (giây)</label>
+            <input id="skew" type="number" value="0" step="1" aria-describedby="skew-help verify-error">
+            <p id="skew-help">Để 0 khi thử lần đầu. Giá trị 30 đặt máy chủ nhanh hơn một chu kỳ, −30 đặt chậm hơn một chu kỳ. Giờ mô phỏng cũng áp dụng cho nhật ký và thời gian khóa.</p>
+          </details>
+        </div>
+        <div id="backup-fields" hidden>
+          <label for="backup">Mã dự phòng gồm 8 ký tự</label>
+          <input id="backup" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" aria-describedby="verify-error">
+          <p class="hint">Dùng khi bạn không lấy được mã TOTP. Mỗi mã dự phòng chỉ dùng được một lần.</p>
+        </div>
+        <p id="verify-error" role="alert" class="error"></p>
+        <button class="primary">{{ icon('shield') }}<span id="submit-verify">Xác thực mã</span></button>
+      </form>
+      <aside class="panel" id="web-otp">
+        <h3>{{ icon('browser') }} Mã TOTP hiện tại</h3>
+        <p id="otp-hint" role="status"></p>
+        <div class="token">
+          <strong id="digits">••• •••</strong>
+          <div class="countdown">{{ icon('clock') }}<span id="countdown">Đang lấy mã…</span></div>
+          <progress id="progress" value="0" max="30" aria-label="Thời gian đến khi mã đổi"></progress>
+        </div>
+        <button id="fill" class="outline" disabled>{{ icon('copy') }} Điền mã</button>
+        <button id="reload-otp" class="outline" hidden>{{ icon('refresh') }} Lấy lại mã</button>
+      </aside>
+      <aside class="panel" id="recovery" hidden>
+        <h3>{{ icon('key') }} Mã dự phòng</h3>
+        <p id="code-hint"></p>
+        <div id="codes" class="codes"></div>
+        <button type="button" id="copy-codes" class="link">{{ icon('copy') }} Sao chép mã chưa dùng</button>
+        <p id="copied" role="status"></p>
+      </aside>
+    </div>
+
+    <div id="result" class="stage" hidden>
+      <div>
+        <div class="verdict">{{ icon('check') }}{{ icon('close') }}</div>
+        <h2 tabindex="-1" id="result-title"></h2>
+        <div class="identity">{{ icon('user') }}<strong data-username></strong></div>
+        <p id="result-message"></p>
+        <button class="primary" id="again"><span></span>{{ icon('arrow') }}</button>
+        <button class="link" id="alternative"></button>
+      </div>
+      <aside class="panel explanation">
+        <h3>Máy chủ đã làm gì?</h3>
+        <ol id="explanation"></ol>
+        <details>
+          <summary>Phản hồi API {{ icon('chevron') }}</summary>
+          <pre id="response"></pre>
+        </details>
+      </aside>
+    </div>
+    <details id="enrollment" hidden>
+      <summary>{{ icon('key') }} Thông tin đăng ký và mã dự phòng {{ icon('chevron') }}</summary>
+      <p>Chỉ trang hiện tại giữ bản rõ các mã này. Hãy lưu mã nếu muốn dùng lại sau khi tải lại trang hoặc đổi tài khoản.</p>
+      <div class="codes" id="saved-codes"></div>
+      <details>
+        <summary>Xem khóa và liên kết thiết lập TOTP {{ icon('chevron') }}</summary>
+        <p>Máy chủ dùng khóa này và thời gian hiện tại để tính mã. Chỉ dùng cho thực hành cục bộ.</p>
+        <pre id="credentials"></pre>
+      </details>
+    </details>
+  </section>
+
+  <section class="card audit" aria-labelledby="journal">
+    <div class="audit-head">
+      <h2 id="journal">{{ icon('activity') }} Nhật ký hoạt động</h2>
+      <div id="integrity" role="status">{{ icon('shield') }}<span></span></div>
+      <button id="refresh" class="outline" aria-label="Làm mới và kiểm tra nhật ký" title="Làm mới và kiểm tra nhật ký">{{ icon('refresh') }} <span>Làm mới</span></button>
+    </div>
+    <p id="empty-log" role="status">Đang tải nhật ký…</p>
+    <div id="history" hidden>
+      <div class="log-grid headings" aria-hidden="true">
+        <span>Thời gian</span><span>Tài khoản</span><span>Hoạt động</span><span>Kết quả</span>
+      </div>
+      <div id="rows"></div>
+      <button id="expand-logs" class="link"></button>
+    </div>
+  </section>
+  <footer>DT010 · Phòng thực hành TOTP &nbsp; / &nbsp; RFC 6238 · M4</footer>
+</main>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button class="square" aria-label="Đóng hướng dẫn">{{ icon('close') }}</button></form>
+  <h2 id="guide-title">Cách thực hành</h2>
+  <ol>
+    <li><strong>Tạo tài khoản thử.</strong> Giữ tên gợi ý hoặc nhập tên mới. Máy chủ tạo khóa TOTP và cấp 8 mã dự phòng.</li>
+    <li><strong>Kiểm tra mã TOTP.</strong> Trong ô “Mã TOTP hiện tại”, bấm “Điền mã” rồi “Xác thực mã”. Máy chủ đối chiếu mã bạn gửi với mã tính từ khóa và thời gian. Trang web tự cập nhật mã sau mỗi 30 giây.</li>
+    <li><strong>Đọc kết quả.</strong> Xem lý do chấp nhận hoặc từ chối. Mở một dòng nhật ký để xem chi tiết. Chuỗi băm SHA-256 giúp phát hiện thay đổi trong các bản ghi.</li>
+  </ol>
+  <h3>Thử xác thực bằng mã dự phòng</h3>
+  <p>Chọn “Mã dự phòng” ở bước xác thực. Chọn một mã chưa dùng rồi xác thực. Cách này thay thế mã TOTP và không bắt buộc sau khi xác thực thành công.</p>
+  <p class="hint">Demo chạy trên máy này. Chỉ dùng dữ liệu thử. Tài khoản và nhật ký lưu trong SQLite. Bạn không cần chỉnh các tệp JSON thực nghiệm.</p>
+</dialog>
+<dialog id="leave" aria-labelledby="leave-title">
+  <h2 id="leave-title">Đổi tài khoản?</h2>
+  <p>Tài khoản và nhật ký vẫn được lưu. Bạn sẽ không xem lại được danh sách mã dự phòng này sau khi đổi.</p>
+  <form method="dialog" class="actions">
+    <button class="outline" value="cancel">Ở lại</button>
+    <button class="primary" value="change">Đổi tài khoản</button>
+  </form>
+</dialog>
+<template id="row-template">
+  <details>
+    <summary class="log-grid">
+      <time></time><strong></strong><span class="event"></span><span class="outcome"></span>{{ icon('chevron') }}
+    </summary>
+    <pre></pre>
+  </details>
+</template>
+</body>
+</html>

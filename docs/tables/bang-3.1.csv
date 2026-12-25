@@ -1,0 +1,5 @@
+﻿Tập chuẩn,Số phiên / Seed,Tổng 10 Seed,Tỷ lệ lớp (Hợp lệ / Tấn công),Đặc trưng phân phối chính
+DS1 (Clock-Skew),450,4.500,100% / 0%,42% lệch 0-8s; 30% 16-29s; 18% 30-42s; 10% 43-56s; 24% có typos
+DS2 (Adversarial),400,4.000,0% / 100%,Chia đều 20% (800 phiên) cho mỗi nhóm trong 5 vector tấn công
+DS3 (Mixed Workload),600,6.000,60% / 40% (3.600 / 2.400),Tải hỗn hợp xáo trộn; 400 phiên khôi phục thật + 4 nhóm tấn công
+Tổng Held-out / Mô hình,1.450,14.500,"55,9% / 44,1%",Chạy độc lập trên 5 mô hình = 72.500 phiên toàn thực nghiệm

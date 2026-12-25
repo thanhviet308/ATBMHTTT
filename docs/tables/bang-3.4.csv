@@ -1,0 +1,7 @@
+﻿Phương thức & Đường dẫn,Tham số đầu vào,Mã HTTP,Chức năng xử lý chính
+GET /,Không có,200,Hiển thị giao diện thực hành cục bộ TOTP Lab (templates/index.html)
+POST /api/enroll,JSON: {username},201 / 400 / 409,"Đăng ký tài khoản mới, sinh khóa Base32, otpauth URI và 8 mã dự phòng"
+GET /api/debug_otp,Query: ?username=...,200 / 404,Hỗ trợ lab cục bộ xem mã TOTP hiện tại và thời gian đếm ngược (no-store)
+POST /api/verify,"JSON: {username, otp_code, skew_sec}",200 / 401 / 429,"Xác thực TOTP kèm bù lệch giờ, chống Replay và khóa lũy tiến"
+POST /api/recover,"JSON: {username, backup_code}",200 / 401 / 429,Khôi phục tài khoản bằng mã dự phòng 1 lần dùng có rate limiting
+GET /api/audit,Không có,200,Kiểm chứng toàn vẹn chuỗi băm verify_audit_chain() và trả 30 dòng nhật ký mới nhất

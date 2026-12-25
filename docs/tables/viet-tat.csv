@@ -1,0 +1,11 @@
+﻿Ký hiệu,Tiếng Anh đầy đủ,Ý nghĩa sử dụng trong báo cáo
+2FA / MFA,Two-Factor / Multi-Factor Authentication,Xác thực hai nhân tố / đa nhân tố
+AitM,Adversary-in-the-Middle,Tấn công trung gian chiếm phiên thời gian thực
+AUPRC / AUROC,Area Under PR / ROC Curve,Diện tích dưới đường cong Precision-Recall / ROC
+CI,Confidence Interval,Khoảng tin cậy thống kê (95% CI qua Bootstrap)
+DCA,Decision-Curve Analysis,Phân tích đường cong quyết định theo lợi ích ròng
+ECE,Expected Calibration Error,Sai số hiệu chỉnh xác suất kỳ vọng
+HMAC,Hash-based Message Authentication Code,Mã xác thực thông điệp dựa trên hàm băm
+HOTP / TOTP,HMAC-based / Time-based One-Time Password,Mật khẩu dùng một lần theo bộ đếm / thời gian
+PBKDF2,Password-Based Key Derivation Function 2,Hàm dẫn xuất khóa lặp có muối chống vét cạn
+SUS,System Usability Scale,Thang đo mức độ khả dụng hệ thống (0 đến 100)

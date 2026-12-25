@@ -1,0 +1,5 @@
+﻿Bước chuyển tiếp cấu hình,Delta DS1 (điểm %),Delta DS2 (điểm %),Delta DS3 Acc (điểm %),Delta DS3 F1 (điểm %)
+M0 sang M1 (+Khóa cứng 3 sai / 300s),"-3,98","+52,00","+8,83","+22,83"
+M1 sang M2 (+Cửa sổ lệch giờ +-1 bước),"+43,80","+0,00","+20,73","+10,76"
+M2 sang M3 (+One-Time Replay Cache),"+0,00","+20,00","+9,68","+16,61"
+M3 sang M4 (+Adaptive Drift + Progressive & IP Limit),"+13,11","+8,00","+9,82","+12,69"

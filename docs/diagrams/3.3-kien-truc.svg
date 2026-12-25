@@ -1,0 +1,40 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="842" height="562" viewBox="0 0 842 562" role="img" aria-labelledby="title desc">
+  <title id="title">Kiến trúc xác thực TOTP và khôi phục tài khoản DT010</title>
+  <desc id="desc">Ứng dụng Flask kiểm tra giới hạn theo tài khoản và IP, xác thực TOTP hoặc mã dự phòng, sau đó lưu nhật ký vào SQL Server.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#526782"/></marker>
+    <style>
+      text {font: 17px 'Segoe UI',Arial,sans-serif; text-anchor:middle; fill:#233855}
+      .heading {font-size:20px;font-weight:700;fill:#102e59}
+      .flow {fill:none;stroke:#526782;stroke-width:2;marker-end:url(#arrow)}
+      .node {fill:#f2f6fd;stroke:#5274ad;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="842" height="562" fill="white"/>
+  <path class="flow" d="M421 83V111"/>
+  <path class="flow" d="M421 208V230H206V253"/>
+  <path class="flow" d="M421 208V230H636V253"/>
+  <path class="flow" d="M206 394V439"/>
+  <path class="flow" d="M636 394V439"/>
+  <rect x="126" y="3" width="590" height="80" rx="12" class="node"/>
+  <text x="421" y="35" class="heading">Người dùng và ứng dụng xác thực</text>
+  <text x="421" y="62">Đăng ký tài khoản, nhận khóa TOTP và 8 mã dự phòng</text>
+  <rect x="126" y="113" width="590" height="95" rx="12" class="node"/>
+  <text x="421" y="144" class="heading">Flask · Kiểm tra giới hạn xác thực</text>
+  <text x="421" y="171">Khóa tài khoản theo số lần sai (15, 60 hoặc 300 giây)</text>
+  <text x="421" y="193">Giới hạn số lần thử theo địa chỉ IP</text>
+  <rect x="3" y="255" width="406" height="139" rx="12" class="node"/>
+  <text x="206" y="289" class="heading">Xác thực TOTP</text>
+  <text x="206" y="319">Kiểm tra mã 6 chữ số theo RFC 6238</text>
+  <text x="206" y="345">Bù lệch đồng hồ và xét cửa sổ ±1 bước</text>
+  <text x="206" y="371">Chặn dùng lại mã trong cùng bước</text>
+  <rect x="433" y="255" width="406" height="139" rx="12" class="node"/>
+  <text x="636" y="289" class="heading">Khôi phục tài khoản</text>
+  <text x="636" y="319">Đối chiếu mã dự phòng đã băm</text>
+  <text x="636" y="345">PBKDF2-HMAC-SHA256 · 20.000 vòng</text>
+  <text x="636" y="371">Thu hồi mã ngay sau lần dùng đầu</text>
+  <rect x="84" y="441" width="674" height="117" rx="12" fill="#edf9f5" stroke="#29836c" stroke-width="1.5"/>
+  <text x="421" y="475" class="heading">SQL Server · Trạng thái tài khoản và nhật ký</text>
+  <text x="421" y="504">Ghi kết quả và cập nhật trạng thái trong cùng giao dịch</text>
+  <text x="421" y="531">Che dữ liệu bí mật và nối chuỗi băm SHA-256 để phát hiện sửa đổi</text>
+</svg>

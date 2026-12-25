@@ -1,0 +1,9 @@
+[project]
+name = "dt010-totp-auth-framework"
+version = "1.0.0"
+description = "DT010 Experimental Framework: TOTP (RFC 6238), Backup Codes, Rate Limiting & Tamper-Evident Audit Log"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

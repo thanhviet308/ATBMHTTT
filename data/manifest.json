@@ -1,0 +1,151 @@
+{
+  "dataset_policy": "No mandatory external dataset (DT010 Specification). Reproducible synthetic authentication & adversarial trace benchmarks + Official IETF RFC 6238 Test Vectors.",
+  "version": "2.0.0",
+  "created_at_utc": "2026-12-16T05:37:37.574278+00:00",
+  "license": "CC0-1.0 / Public Domain & IETF Trust Legal Provisions (RFC 6238)",
+  "calibration_seed": 100,
+  "eval_seeds": [
+    42,
+    123,
+    2026,
+    7,
+    99,
+    256,
+    512,
+    1024,
+    2025,
+    9999
+  ],
+  "num_eval_seeds": 10,
+  "total_heldout_sessions_per_model": 14500,
+  "leakage_audit": {
+    "calib_vs_eval_user_overlap": 0,
+    "cross_eval_seed_user_overlap": 0,
+    "total_dedup_removed_ds1": 0,
+    "threshold_locked_on_calibration": true
+  },
+  "leakage_prevention": "All operational hyperparameters (skew_window=1, adaptive drift clamp +-2, progressive lockout 15s/60s/300s, IP thresholds 10/15) and probability calibration weights are fitted exclusively on calibration_seed100.json (calib_* identities) and frozen prior to held-out evaluation on 10 independent seeds.",
+  "files": [
+    {
+      "filename": "calibration_seed100.json",
+      "role": "calibration_validation",
+      "seed": 100,
+      "sha256": "dc339114126069e92d226cf0ef9811d1edb35b45b89fae333e6c7c39306ad8a8",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed42.json",
+      "role": "held_out_test",
+      "seed": 42,
+      "sha256": "eea5ff4c49a12fb498dd5a82af516909e246639b1e129c0d270b7c203e5e21d8",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed123.json",
+      "role": "held_out_test",
+      "seed": 123,
+      "sha256": "be0b9937ef445a8cab8394be52f8cb930dfb5a9af4d3af612b8bd561187086ce",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed2026.json",
+      "role": "held_out_test",
+      "seed": 2026,
+      "sha256": "a2c62aa786c44503dd61a47de4af973b80c1cb68d8a41629733f2d027182ec9b",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed7.json",
+      "role": "held_out_test",
+      "seed": 7,
+      "sha256": "6e0b68a8a37baab70b45a2a8c435d0946b1aaad881fd48cd6bfa2cb6034268d9",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed99.json",
+      "role": "held_out_test",
+      "seed": 99,
+      "sha256": "305c4765ee66dca3843283a4d2af232ddc00338eb1c1f687934f84b0ed48c8fe",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed256.json",
+      "role": "held_out_test",
+      "seed": 256,
+      "sha256": "1df4329357319736631a1a100db35d02cc0dc5b629f7eeb4388c282a9b24c2e3",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed512.json",
+      "role": "held_out_test",
+      "seed": 512,
+      "sha256": "72b40be9c6f4f2ff06303d3c786b070692b53b297996d3516fcc10a03b78ff44",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed1024.json",
+      "role": "held_out_test",
+      "seed": 1024,
+      "sha256": "eacdd24d77ab0ee69f7855573ea17245e9577dcc06784d80e25170f986b28db5",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed2025.json",
+      "role": "held_out_test",
+      "seed": 2025,
+      "sha256": "76e2912a3c7f9493cb9baae84962e0e19dc740c174f5c9b7e9c5a97b2d04f6c8",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    },
+    {
+      "filename": "eval_benchmark_seed9999.json",
+      "role": "held_out_test",
+      "seed": 9999,
+      "sha256": "f1a1b3a1eb124324c74c07685b5eea9abccec7f43dff7ef4adf427970c52dc15",
+      "counts": {
+        "DS1": 450,
+        "DS2": 400,
+        "DS3": 600
+      }
+    }
+  ]
+}

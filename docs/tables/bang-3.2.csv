@@ -1,0 +1,7 @@
+﻿Nhóm STRIDE,Kịch bản đe dọa cụ thể,Ranh giới,Cơ chế bảo vệ trong M4 (src/auth_service.py)
+Spoofing (Giả mạo),Phát lại mã OTP vừa nghe lén trong cùng khung 30-90s,Ranh giới 2,"Bảng used_totp_tokens khóa cặp (user_id, time_counter)"
+Spoofing (Giả mạo),Dò vét mã TOTP 6 số hoặc mã dự phòng 8 ký tự,Ranh giới 2,Progressive Lockout (15s/60s/300s) + giới hạn theo IP
+Tampering (Giả mạo dữ liệu),Chỉnh sửa hoặc xóa bản ghi trong bảng audit_logs,Ranh giới 3,Chuỗi băm SHA-256 nối tiếp + hàm verify_audit_chain()
+Repudiation (Chối bỏ),Tấn công xong sửa outcome thất bại thành SUCCESS,Ranh giới 3,Gắn prev_hash và entry_hash ràng buộc mọi trường bản ghi
+Info Disclosure (Lộ lọt),"Rò rỉ khóa Base32, mã OTP hoặc mã khôi phục vào log/DB",Ranh giới 3,Bộ lọc redact_sensitive() + băm PBKDF2 20.000 vòng + salt
+Denial of Service (Từ chối),Khóa cứng 300s gây khóa nhầm người dùng gõ nhầm,Ranh giới 1-2,"Bỏ qua 2 lỗi đầu (0s), phạt nhẹ 15s ở lỗi 3-4 + bù trôi đồng hồ"

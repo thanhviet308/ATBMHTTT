@@ -1,0 +1,15 @@
+﻿Công trình,Tạp chí / Hội nghị,Đóng góp chính,Hạn chế / Điểm mở
+[1] Jones et al. (2026),J. Cybersecurity,Giải phẫu bộ kiểm soát truy cập & ma trận rủi ro,Chưa có nguyên mẫu định lượng TOTP/recovery
+[2] Klivan et al. (2023),ACM CCS 2023,Đánh giá khôi phục MFA trên 71 website thực tế,Chưa đề xuất kiến trúc cài đặt chuẩn tham chiếu
+[3] Erdem & Sandikkaya (2019),IEEE TIFS,Kiến trúc OTPaaS tách biệt kho khóa trên cloud,Phụ thuộc mạng và độ trễ bên thứ ba
+[4] Ruambo et al. (2025),Sci. Reports,Giảm thiểu tấn công vét cạn qua SDP,Chưa xét khóa nhầm do gõ nhầm mã OTP
+[5] Putz et al. (2019),Comput. Security,Hạ tầng audit log bất biến trên blockchain,Chi phí đồng thuận nặng cho ứng dụng đơn nút
+[6] Ometov et al. (2018),Cryptography,Tổng quan phân loại các nhân tố MFA,"Thiên về tổng hợp lý thuyết, không benchmark"
+[7] Park (2018),Comput. Security,OTP chuỗi băm không lưu bí mật chia sẻ,Cần tái đăng ký khi cạn chuỗi băm
+[8] Wang & Wang (2023),IEEE TIFS,Phân tích lỗi chứng minh bảo mật MFA di động,"Tập trung mô hình hình thức, ít đo UX"
+[9] Li et al. (2021),IEEE TIFS,Xác thực đa nhân tố ngưỡng phân tán,Chi phí tính toán khóa ngưỡng phức tạp
+[10] Wang et al. (2023),IEEE TDSC,Quantum2FA kháng lượng tử cho di động,Chưa tương thích chuẩn Authenticator sẵn có
+[11] Ghorbani Lyastani (2020),IEEE S&P 2020,Đánh giá khả dụng đăng nhập không mật khẩu FIDO2,Người dùng lo ngại mất khóa thiếu khôi phục
+[12] Bonneau et al. (2015),Comm. of the ACM,Khung đánh giá mật khẩu và cơ chế thay thế,Không đi sâu tối ưu giao thức TOTP cụ thể
+[13] Ahmad et al. (2019),JNCA,Hệ thống nhật ký kiểm toán BlockAudit,Yêu cầu hạ tầng nút mạng blockchain
+[14] Reynolds et al. (2018),IEEE S&P 2018,Thực nghiệm khả dụng khóa cứng YubiKey,Rào cản thiết lập và khôi phục với người phổ thông

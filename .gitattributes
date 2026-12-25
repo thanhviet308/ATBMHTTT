@@ -1,0 +1,5 @@
+* text=auto
+data/*.json -text whitespace=cr-at-eol
+*.png binary
+*.pdf binary
+*.docx binary

@@ -1,0 +1,6 @@
+﻿Tên bảng,Các cột chính và kiểu dữ liệu,Khóa / Ràng buộc và vai trò bảo mật
+users,"user_id (PK), username (UNIQUE), secret_b32, estimated_drift_steps, failed_attempts, locked_until, created_at","Lưu khóa TOTP 160-bit, độ trôi đồng hồ ước lượng và trạng thái khóa tài khoản"
+backup_codes,"id (PK), user_id (FK), code_prefix, salt_hex, code_hash_hex, used_at",Lưu băm PBKDF2-HMAC-SHA256 kèm muối 128-bit; used_at khóa vĩnh viễn sau 1 lần dùng
+used_totp_tokens,"user_id, time_counter, used_at","PRIMARY KEY(user_id, time_counter) đảm bảo chống phát lại nguyên tử trong cửa sổ thời gian"
+ip_rate_limits,"ip_addr (PK), failed_attempts, locked_until",Theo dõi tổng số lần sai xuyên tài khoản theo IP nguồn chống tấn công IP Spray
+audit_logs,"id (PK), timestamp, event_type, username, ip_addr, outcome, detail_masked, prev_hash, entry_hash",Lưu lịch sử sự kiện đã che bí mật và móc xích SHA-256 phát hiện chỉnh sửa
